@@ -118,6 +118,7 @@ button:disabled{opacity:.5;cursor:default}
       <button data-ch="1"><b>Chapter 1</b><span>Null</span></button>
       <button data-ch="2"><b>Chapter 2</b><span>Lower Levels</span></button>
       <button disabled><b>Chapter 3</b><span>The Mansion · coming soon</span></button>
+      <button data-ch="9" id="vaultBtn" hidden><b>Secret</b><span>The Vault</span></button>
     </div>
     <p class="note">Made for keyboard and mouse. Hats unlock by finishing challenges.</p>
   </div>
@@ -315,6 +316,7 @@ const matDark=new THREE.MeshStandardMaterial({map:texDark,roughness:.9});
 const matWall=new THREE.MeshStandardMaterial({map:texWall,roughness:.95});
 /* every room gets its own look: wall and floor tint, lamp colour, a trim line, and its own clutter */
 const THEMES={
+ 'The Vault':{wall:0xd6ad45,floor:0xf2dfa0,lamp:0xfff0c8,acc:0xff6a1a},
  'Pillar Hall':{wall:0xb9bcc2,floor:0xd2d4d8,lamp:0xe8eeff,acc:0x4a505a},
  'Crosswind':{wall:0xaeb4bb,floor:0xc8ccd2,lamp:0xe0ecff,acc:0x2a5ec8},
  'Red Light':{wall:0xb3b1b0,floor:0xcfcdca,lamp:0xfff0ec,acc:0xc0281c},
@@ -432,6 +434,8 @@ const LV=[
  {name:'Blackout',ch2:true,dark:true,intro:'I turned the lights off to save power. You get a little glow. The traps get the dark.',map:['#################', '#E......#.......#', '#.###.#.#.#.###.#', '#.#V.V..V.#V..#V#', '#V#.###.#.#.#V#.#', '#...#.......#.#.#', '#.###.#.###.#.#V#', '#V.V....#....V..#', '#####.###.###V#.#', '#.V...#V..#.VV#.#', '#.###.#.#.#V#####', '#.#.#..V........#', '#.#.#.###V#.#.#V#', '#.#.....#.#.#...#', '#.#.###.#.#.#.#V#', '#.....#.....#.#.#', '#.#.#########.###', '#...#V......#...#', '###.#.###.#.###.#', '#...#....S......#', '#################']},
  {name:'Ice Rink',ch2:true,ice:true,intro:'I froze the floor. You will slide. The holes will not.',map:['#############', '#.....E.....#', '#...  .  ...#', '#..... ... .#', '#..A  .. A .#', '#..... ... .#', '#......  ...#', '#. .  . ....#', '#. ...  ....#', '#..A. ...A..#', '#..     ....#', '#....... .  #', '# . .. .... #', '#...........#', '# .A...  A..#', '#  . ...... #', '#  ..  .. . #', '#.  . ......#', '#... .. ....#', '#. A. .. A..#', '#........ ..#', '# .. .......#', '#.. ..... ..#', '#.....S.....#', '#...........#', '#############']},
  {name:'Blink Bridge',ch2:true,ch2last:true,intro:'This bridge blinks. The tiles flicker before they vanish. Below them is the usual. Spikes.',map:['###########', '#....E....#', '#.........#', '#UUUUrrUUU#', '#UUUUrrrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUUUrrU#', '#UUUUrrrrU#', '#UUUUrrUUU#', '#UUUUrrUUU#', '#.........#', '#.........#', '#....S....#', '#.........#', '###########']},
+ {name:'The Vault',secret:true,intro:'Wait. How did you get in here? This room is not on any map. I built it for me. There is a crown at the end. It is mine. Do not touch it.',
+  map:['###########', '#....E....#', '#.........#', '#TT.T.TT.T#', '#.T.T.T.T.#', '#.........#', '#####d#####', '#.........#', '#.C.^^^.b.#', '#.........#', '#####D#####', '#LL.....LL#', '#L..B....L#', '#LL.....LL#', '#####.#####', '#.^.^.^.^.#', '#^.^.^.^.^#', '#.........#', '#....S....#', '#.........#', '###########'],signH:.5,signs:[[5,14,'THIS ROOM DOES NOT EXIST'],[5,6,'MINE. ALL MINE.']]}
 ];
 
 const pitMat=new THREE.MeshStandardMaterial({color:0x17191d,roughness:1}),trapGeo=scaleUV(new THREE.BoxGeometry(1.004,.12,2.002),1.004,.12,2.002);
@@ -648,7 +652,9 @@ const HATS=[
  {id:'cone',name:'Traffic cone',task:'Die 25 times (all time)'},
  {id:'party',name:'Party hat',task:'Find the secret gift'},
  {id:'cube',name:'Orange cube',task:'Secret code from Pixel Pantry',code:'CUBEHEAD'},
- {id:'chef',name:'Chef hat',task:'Secret code from Pixel Pantry',code:'PANTRYCHEF'}];
+ {id:'chef',name:'Chef hat',task:'Secret code from Pixel Pantry',code:'PANTRYCHEF'},
+ {id:'propeller',name:'Propeller cap',task:'Secret code from Pixel Pantry',code:'PROPELLER'},
+ {id:'goldcrown',name:'Golden crown',task:'Escape the secret Vault'}];
 function faceTex(){const c=document.createElement('canvas');c.width=240;c.height=190;const x=c.getContext('2d');x.fillStyle='#e9ebee';x.fillRect(0,0,240,190);x.fillStyle='#2a2e36';x.fillRect(62,48,30,40);x.fillRect(148,48,30,40);x.fillStyle='#ff6a1a';x.fillRect(80,128,80,16);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const goldM=()=>new THREE.MeshStandardMaterial({color:0xffc83d,metalness:.85,roughness:.25,emissive:0x6a4500,emissiveIntensity:.3});
 function buildHat(id){
@@ -675,6 +681,14 @@ function buildHat(id){
     const band=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.09,24),w);band.position.y=.045;
     const puff=new THREE.Mesh(new THREE.SphereGeometry(.15,20,14),w);puff.scale.set(1,.75,1);puff.position.y=.17;
     const p2=new THREE.Mesh(new THREE.SphereGeometry(.09,16,12),w);p2.position.set(.07,.24,0);const p3=p2.clone();p3.position.set(-.07,.24,0);g.add(band,puff,p2,p3)}
+  if(id==='propeller'){const cols=[0xe8344e,0x2f8fd8,0xffc83d,0x4caf50];
+    for(let k=0;k<4;k++){const q=new THREE.Mesh(new THREE.SphereGeometry(.13,16,8,k*Math.PI/2,Math.PI/2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:cols[k],roughness:.5,side:THREE.DoubleSide}));q.position.y=-.02;g.add(q)}
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.08,8),new THREE.MeshStandardMaterial({color:0x333333}));st.position.y=.14;
+    const bl=new THREE.Group();bl.position.y=.18;for(const a of[0,Math.PI]){const b=new THREE.Mesh(new THREE.BoxGeometry(.2,.01,.04),new THREE.MeshStandardMaterial({color:0xffc83d}));b.position.x=Math.cos(a)*.1;bl.add(b)}
+    bl.userData.spin=true;g.add(st,bl);g.userData.prop=bl}
+  if(id==='goldcrown'){const gm=goldM();const band=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.09,8,1,true),gm);band.position.y=.045;g.add(band);
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2,sp=new THREE.Mesh(new THREE.ConeGeometry(.03,.09,4),gm);sp.position.set(Math.cos(a)*.13,.13,Math.sin(a)*.13);g.add(sp);
+      if(k%2===0){const j=new THREE.Mesh(new THREE.SphereGeometry(.018,8,8),new THREE.MeshStandardMaterial({color:[0xe8344e,0x2f8fd8][k/2%2],emissive:[0xe8344e,0x2f8fd8][k/2%2],emissiveIntensity:.5}));j.position.set(Math.cos(a)*.135,.07,Math.sin(a)*.135);g.add(j)}}}
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g;
 }
 LV.forEach((_,i)=>buildLevel(i));
@@ -942,8 +956,8 @@ function resetLevel(L){pipeClear();pipeArm(L);exitTrollPick(L);L.grid.flat().for
   if(fallFade){fallFade=false;const f=$('fade');f.style.transition='';fade(false)}
   const gotGift=save.unlocked.includes('party');L.grid.flat().forEach(c=>{if(c.gift)c.gift.visible=!gotGift});
 }
-function loadLevel(i){stopEmote();if(cur&&cur.fans)fanMute(cur);if(LV[i])LV[i].portalTrolled=false;TROLL=null;if(BIG.on)setBig(false);pipeClear();loadSnds();gfxHold=Math.max(gfxHold,2.5);if(shards.length||hideBody)clearShards();level=i;cur=LV[i];if(i>0&&save.resume!==i){save.resume=i;persist()}LV.forEach((L,k)=>L.g.visible=k===i);resetLevel(cur);
-  P.pos.copy(cur.start);P.vel.set(0,0,0);P.jumps=0;flipT=-1;landT=0;yaw=0;pitch=.22;P.face=Math.PI;camLag=null;$('lvl').textContent=LV[i].name;$('airChip').hidden=!LV[i].air;$('hudSkip').hidden=i!==0;if(LV[i].stairs){if(!cur.stairsSet)setupStairs(cur);cur.loops=0}envFor(cur);resetCh2(cur);$('lvlCh').textContent=LV[i].ch2?'Lower Levels':'Null';if(LV[i].body){makeCorpse(cur);cur.saw12=0}if(LV[i].chase){chaseReset(CH.isRetry);CH.isRetry=false}}
+function loadLevel(i){stopEmote();if(cur&&cur.fans)fanMute(cur);if(LV[i])LV[i].portalTrolled=false;TROLL=null;if(BIG.on)setBig(false);pipeClear();loadSnds();gfxHold=Math.max(gfxHold,2.5);if(shards.length||hideBody)clearShards();level=i;cur=LV[i];if(i>0&&!LV[i].secret&&save.resume!==i){save.resume=i;persist()}LV.forEach((L,k)=>L.g.visible=k===i);resetLevel(cur);
+  P.pos.copy(cur.start);P.vel.set(0,0,0);P.jumps=0;flipT=-1;landT=0;yaw=0;pitch=.22;P.face=Math.PI;camLag=null;$('lvl').textContent=LV[i].name;$('airChip').hidden=!LV[i].air;$('hudSkip').hidden=i!==0;if(LV[i].stairs){if(!cur.stairsSet)setupStairs(cur);cur.loops=0}envFor(cur);resetCh2(cur);$('lvlCh').textContent=LV[i].secret?'Secret':LV[i].ch2?'Lower Levels':'Null';if(LV[i].body){makeCorpse(cur);cur.saw12=0}if(LV[i].chase){chaseReset(CH.isRetry);CH.isRetry=false}}
 function cellAt(x,z){const L=cur,c=Math.round((x-L.ox)/TILE+(L.cols-1)/2),r=Math.round(z/TILE+(L.rows-1));return L.grid[r]?.[c]}
 
 /* ---------- death ---------- */
@@ -1022,7 +1036,7 @@ $('hudSkip').addEventListener('click',()=>{if(state!=='play')return;loadLevel(1)
 $('interGo').addEventListener('click',()=>{clearInterval(typeTimer);$('inter').hidden=true;$('hud').hidden=false;state='play';
   if(interMode==='fake'){const t=cur.fakeTrap;t.open=true;t.s.solid=false;P.grounded=false;cur.lastLine='LOL. Did you really think it would be that easy?'}
   lockPointer()});
-function levelDone(){if(cur.ch2last){if(!cur.done){cur.done=true;ch2End()}return}if(cur.stairs){if(!cur.done){cur.done=true;stairsEnd()}return}if(cur.chase){if(!cur.done){cur.done=true;chaseEscape()}return}if(cur.done)return;cur.done=true;if(cur.name==='Labyrinth of Lies'&&levelDeaths===0&&unlock('tophat'))toast('Unlocked: Top hat');levelDeaths=0;
+function levelDone(){if(cur.secret){if(!cur.done){cur.done=true;vaultEnd()}return}if(cur.ch2last){if(!cur.done){cur.done=true;ch2End()}return}if(cur.stairs){if(!cur.done){cur.done=true;stairsEnd()}return}if(cur.chase){if(!cur.done){cur.done=true;chaseEscape()}return}if(cur.done)return;cur.done=true;if(cur.name==='Labyrinth of Lies'&&levelDeaths===0&&unlock('tophat'))toast('Unlocked: Top hat');levelDeaths=0;
   if(cur.exit&&level+1<LV.length){portalOut();return}
   if(level+1<LV.length){loadLevel(level+1);if(cur.offPos)cutscene(switchScene(),()=>{P.pos.copy(cur.start);P.vel.set(0,0,0);yaw=0;camLag=null;interlude(level)});else interlude(level)}}
 
@@ -1983,6 +1997,8 @@ function envFor(L){if(DARKL)DARKL.visible=false;if(L.dark){world.fog=new THREE.F
 /* chapter flow */
 function chapterCard(title,sub,then,obj){const d=$('chapCard');d.querySelector('b').textContent=title;d.querySelector('span').textContent=sub;d.querySelector('i').textContent=obj||'';d.hidden=false;d.style.opacity=1;setTimeout(()=>{d.style.opacity=0;setTimeout(()=>{d.hidden=true;then&&then()},900)},3400)}
 function startCh2(){const i=LV.findIndex(l=>l.ch2);envDefault();setScene(world);chapterCard('CHAPTER 2','LOWER LEVELS',()=>{loadLevel(i);$('hud').hidden=false;interlude(i)},'Objective: find his power core and shut the Supervisor off.');setTimeout(()=>fade(false),400)}
+function startVault(){const i=LV.findIndex(l=>l.secret);envDefault();setScene(world);chapterCard('SECRET LEVEL','THE VAULT',()=>{loadLevel(i);$('hud').hidden=false;interlude(i)},'Objective: steal the Supervisor\'s crown.');setTimeout(()=>fade(false),400)}
+function vaultEnd(){state='ending';keys.clear();document.exitPointerLock?.();fade(true,'#ffd75a');setTimeout(()=>{envDefault();endScreen('vault');setTimeout(()=>fade(false),300)},1500)}
 function ch2End(){state='ending';keys.clear();document.exitPointerLock?.();fade(true,'#ffffff');setTimeout(()=>{envDefault();endScreen(2);setTimeout(()=>fade(false),300)},1500)}
 let endDrop=0;
 function finish(){
@@ -1997,11 +2013,14 @@ function finish(){
   setTimeout(()=>fade(true,'#000000'),8000);
   setTimeout(()=>{player.position.y=0;endDrop=0;if(cur.dropHole){cur.g.remove(cur.dropHole);cur.dropHole=null}startChase()},8700)}
 function endScreen(ch){const fh=document.querySelector('#finish h2'),fp=document.querySelectorAll('#finish .card > p');
+  if(!endScreen.o)endScreen.o={h:fh.textContent,p:[...fp].map(x=>x.textContent)};if(ch!==2&&ch!=='vault'){fh.textContent=endScreen.o.h;fp.forEach((x,k)=>x.textContent=endScreen.o.p[k])}
   if(ch===2){fh.textContent='YOU SHUT HIM OFF';if(fp[0])fp[0].textContent='Chapter 2: LOWER LEVELS complete';if(fp[1])fp[1].textContent='Behind the vending machine was his core. You pulled every cable. The lights died, and for three whole seconds it was quiet. Then a generator coughed on somewhere above you. "Backup power, 47," he said. "I always have backup power. It is in the mansion. Come and find it."'}
+  if(ch==='vault'){fh.textContent='YOU TOOK THE CROWN';if(fp[0])fp[0].textContent='Secret level: THE VAULT complete';if(fp[2])fp[2].textContent='Secret level. Nobody saw anything.';if(fp[1])fp[1].textContent='"That is MY crown, 47. I made it out of the gold I saved by not paying you. Put it back." You did not put it back.'}
 state='finish';sun.intensity=1.8;hemi.intensity=1.5;
   const got=[];
-  if(deaths<=10&&unlock('halo'))got.push('Halo');
-  const newBest=save.best==null||runTime<save.best;if(newBest)save.best=runTime;persist();
+  if(ch==='vault'){if(unlock('goldcrown'))got.push('Golden crown')}
+  else{if(deaths<=10&&unlock('halo'))got.push('Halo');
+  const newBest=save.best==null||runTime<save.best;if(newBest)save.best=runTime;persist();}
   if(got.length)wearHat(HATS.find(h=>h.name===got[got.length-1]).id);
   $('fFalls').textContent=deaths;$('fRooms').textContent=LV.filter(l=>!l.chase).length-1;
   $('newHats').textContent=got.length?'New hats unlocked: '+got.join(', ')+'. You are wearing it now.':
@@ -2017,6 +2036,8 @@ const ICON={
  cone:'<path d="M32 4 L46 40 L18 40 Z" fill="#ff6a1a"/><path d="M26 20 L38 20 L41 28 L23 28 Z" fill="#fff"/><rect x="12" y="40" width="40" height="5" rx="2" fill="#ff6a1a"/>',
  party:'<path d="M32 8 L46 44 L18 44 Z" fill="#6a5cff"/><circle cx="32" cy="7" r="5" fill="#e8b425"/>',
  cube:'<g transform="rotate(-12 32 26)"><rect x="18" y="12" width="28" height="28" rx="2" fill="#ff6a1a"/><path d="M18 12 L26 5 L54 5 L46 12 Z" fill="#ffa060"/><path d="M46 12 L54 5 L54 33 L46 40 Z" fill="#c84a10"/></g>',
+ propeller:'<path d="M14 38 A18 18 0 0 1 50 38 Z" fill="#2f8fd8"/><path d="M14 38 A18 18 0 0 1 32 20 L32 38 Z" fill="#e8344e"/><rect x="31" y="10" width="2" height="10" fill="#333"/><rect x="18" y="8" width="28" height="3" rx="1" fill="#e8b425"/>',
+ goldcrown:'<path d="M12 40 L12 16 L22 28 L32 10 L42 28 L52 16 L52 40 Z" fill="#e8b425" stroke="#a07a10" stroke-width="2"/><circle cx="22" cy="34" r="3" fill="#e8344e"/><circle cx="32" cy="34" r="3" fill="#2f8fd8"/><circle cx="42" cy="34" r="3" fill="#e8344e"/>',
  chef:'<rect x="18" y="30" width="28" height="10" rx="2" fill="#fff" stroke="#c9ccd1"/><circle cx="24" cy="22" r="10" fill="#fff" stroke="#c9ccd1"/><circle cx="40" cy="22" r="10" fill="#fff" stroke="#c9ccd1"/><circle cx="32" cy="16" r="12" fill="#fff" stroke="#c9ccd1"/><rect x="19" y="24" width="26" height="8" fill="#fff"/>',
  none:'<circle cx="32" cy="24" r="16" fill="none" stroke="#5b616c" stroke-width="4"/><path d="M21 13 L43 35" stroke="#5b616c" stroke-width="4"/>'};
 let lockerFrom='start';
@@ -2029,6 +2050,7 @@ function renderLocker(){
 }
 $('hatCodeF').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const v=$('hatCode').value.trim().toUpperCase().replace(/\s+/g,''),m=$('hatCodeMsg'),h=HATS.find(x=>x.code&&x.code===v);
   if(!v){m.textContent='Type a code first.';m.style.color='';return}
+  if(v==='VAULTKEY'){if(save.vault){m.textContent='The Vault is already open. Chapters → Secret.';m.style.color='#a07a10';return}save.vault=true;persist();$('vaultBtn').hidden=false;m.textContent='Secret level unlocked! Open Chapters and pick The Vault.';m.style.color='#2f9e44';$('hatCode').value='';return}
   if(!h){m.textContent='Nothing happens. That code is wrong.';m.style.color='#d0402a';return}
   if(!unlock(h.id)){m.textContent='You already have the '+h.name.toLowerCase()+'.';m.style.color='#a07a10';return}
   m.textContent='Unlocked: '+h.name+'! You are wearing it now.';m.style.color='#2f9e44';$('hatCode').value='';wearHat(h.id);renderLocker()});
@@ -2122,10 +2144,11 @@ function resumeInfo(){const i=save.resume;return(i>0&&i<LV.length)?i:0}
 function menuButtons(){const i=resumeInfo(),b=$('resumeBtn');b.hidden=!i;if(i)b.innerHTML='Resume <small>'+(LV[i].ch2?'Lower '+(i-LV.findIndex(l=>l.ch2)+1):'Room '+i)+' · '+LV[i].name+'</small>';$('chapPick').hidden=true}
 function resumeGame(){if(state!=='menu')return;const i=resumeInfo();if(!i)return;if(LV[i].chase){startHum();runTime=0;deaths=0;levelDeaths=0;$('falls').textContent=0;startChase();return}warpRoom(i)}
 function startChapter(n){if(state!=='menu')return;$('chapPick').hidden=true;if(n===1){save.resume=0;persist();beginIntro();return}
-  startHum();runTime=0;deaths=0;levelDeaths=0;$('falls').textContent=0;$('start').hidden=true;state='ending';fade(true,'#000000');setTimeout(startCh2,500)}
+  startHum();runTime=0;deaths=0;levelDeaths=0;$('falls').textContent=0;$('start').hidden=true;state='ending';fade(true,'#000000');setTimeout(n===9?startVault:startCh2,500)}
 $('resumeBtn').addEventListener('click',resumeGame);$('chapBtn').addEventListener('click',()=>{$('chapPick').hidden=!$('chapPick').hidden});
 document.querySelectorAll('#chapPick [data-ch]').forEach(b=>b.addEventListener('click',()=>startChapter(+b.dataset.ch)));
 menuButtons();
+$('vaultBtn').hidden=!save.vault;
 $('play').addEventListener('click',()=>{save.resume=0;persist();beginIntro()});$('again').addEventListener('click',()=>{$('finish').hidden=true;startGame()});$('toMenu').addEventListener('click',toMenu);
 
 /* ---------- load mannequin ---------- */
