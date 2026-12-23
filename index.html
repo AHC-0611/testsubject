@@ -918,7 +918,7 @@ function cellAt(x,z){const L=cur,c=Math.round((x-L.ox)/TILE+(L.cols-1)/2),r=Math
 /* ---------- death ---------- */
 const shards=[];const shardMat=new THREE.MeshStandardMaterial({color:0xe4e6ea,roughness:.5}),shardMat2=new THREE.MeshStandardMaterial({color:0x7f8590,roughness:.5});
 const shardGeos=[new THREE.BoxGeometry(.1,.1,.1),new THREE.TetrahedronGeometry(.09),new THREE.BoxGeometry(.14,.06,.08),new THREE.OctahedronGeometry(.07)];
-function shatterDeath(){if(state!=='play')return;playSnd('bonecrack',1.1);state='dying';keys.clear();document.exitPointerLock?.();
+function shatterDeath(kind){if(state!=='play')return;if(kind){playSnd(kind,1.3);setTimeout(()=>playSnd('crumble',.9),140)}else{playSnd('crumble',1.3);playSnd('bonecrack',.5)}state='dying';keys.clear();document.exitPointerLock?.();
   const pts=[];model.updateMatrixWorld(true);for(const n of Object.keys(B)){if(/Hand[A-Z]|Thumb|Index|Middle|Ring|Pinky|End$/.test(n))continue;B[n].getWorldPosition(tmpV);pts.push(tmpV.clone())}
   for(let i=0;i<70;i++){const base=pts[i%pts.length];const m=new THREE.Mesh(shardGeos[i%4],i%5?shardMat:shardMat2);m.position.copy(base).add(V((Math.random()-.5)*.2,(Math.random()-.5)*.2,(Math.random()-.5)*.2));m.castShadow=true;
     m.userData={v:V((Math.random()-.5)*5,2+Math.random()*5,(Math.random()-.5)*5),w:V(Math.random()*12,Math.random()*12,Math.random()*12)};world.add(m);shards.push(m)}
@@ -1078,7 +1078,7 @@ function step(dt){
   if(L.close&&state==='play'){const C=L.close;if(!C.stop&&(grpOn.b||L.latched.b)){C.stop=true;cur.lastLine=null;speak('Oh. You stopped them. I had money on the walls.')}
     if(!C.stop)C.t+=dt;const off=Math.min(L.closeMax,Math.max(0,C.t-1.5)*L.closeMax/L.closing);
     for(const w of L.walls2){w.grp.position.x=w.edge-w.sd*off;const tip=w.grp.position.x-w.sd*.62;
-      if(P.pos.z>C.z0&&P.pos.z<C.z1&&(w.sd<0?P.pos.x-R<tip:P.pos.x+R>tip)){shatterDeath();return}}}
+      if(P.pos.z>C.z0&&P.pos.z<C.z1&&(w.sd<0?P.pos.x-R<tip:P.pos.x+R>tip)){shatterDeath('stab');return}}}
   for(const v of L.inv){v.a=Math.max(0,v.a-dt*.8);v.m.material.opacity=v.a*.55}
   L.clock=(L.clock||0)+dt;
   for(const sp of L.spikes)if(sp.timed){const t=(L.clock+sp.phase)%2.4;const tgt=t<1.0?1:t<1.2?1-(t-1)/.2:t<2.2?0:(t-2.2)/.2;sp.up=tgt;sp.k.position.y=-.62*(1-tgt)}
@@ -1111,14 +1111,14 @@ function step(dt){
     if(cell.ch==='F'&&!cell.trap.open&&state==='play'){cur.fakeTrap=cell.trap;$('interSkip').hidden=true;showCard('ROOM '+level,'LEVEL COMPLETE!','Amazing work. You are a natural. Seriously, I am proud of you.','Continue','fake',false);return}
     if(cell.inv)cell.inv.a=Math.max(cell.inv.a,.6);
     if(cell.gift&&cell.gift.visible){cell.gift.visible=false;if(unlock('party')){toast('Secret found: Party hat');wearHat('party')}}
-    if(cell.spike&&cell.spike.up>.45){cur.lastLine=pick(SPIKE_LINES);shatterDeath();return}
-    if(cell.pop&&!cell.pop.fired){cell.pop.fired=true;cur.lastLine=pick(POP_LINES);cell.pop.k.position.y=0;shatterDeath();return}
+    if(cell.spike&&cell.spike.up>.45){cur.lastLine=pick(SPIKE_LINES);shatterDeath('stab');return}
+    if(cell.pop&&!cell.pop.fired){cell.pop.fired=true;cur.lastLine=pick(POP_LINES);cell.pop.k.position.y=0;shatterDeath('stab');return}
     if(cell.ch==='K'||(cell.ch==='K'&&P.pos.y>.9)){finish();return}
   }
   if(cur.offPos&&Math.hypot(P.pos.x-cur.offPos.x,P.pos.z-cur.offPos.z)<1.3&&P.grounded){finish();return}
   {const lc=cellAt(P.pos.x,P.pos.z);if(lc&&lc.lava&&P.pos.y<(lc.water?-2.7:-.25)){cur.lastLine=pick(lc.water?WATER_LINES:LAVA_LINES);die();return}}
   for(const q of L.crushers){if(q.t>=0){q.t+=dt;const fall=THREE.MathUtils.clamp((q.t-.3)/.1,0,1),rise=THREE.MathUtils.clamp((q.t-1.6)/.8,0,1);q.blk.position.y=q.y-(q.y-.65)*fall*(1-rise);
-      if(q.t>=.4&&q.t-dt<.4){const c=cellAt(P.pos.x,P.pos.z);if(c&&c.crush===q&&P.pos.y<1.2){cur.lastLine=pick(CRUSH_LINES);shatterDeath();return}}if(q.t>2.4)q.t=-1}}
+      if(q.t>=.4&&q.t-dt<.4){playSndAt('slam',q.blk.position,1.1);const c=cellAt(P.pos.x,P.pos.z);if(c&&c.crush===q&&P.pos.y<1.2){cur.lastLine=pick(CRUSH_LINES);shatterDeath();return}}if(q.t>2.4)q.t=-1}}
   {const c=cellAt(P.pos.x,P.pos.z);if(c&&c.crush&&c.crush.t<0&&P.pos.y<1)c.crush.t=0}
   if(L.exit){const X=L.exit;if(X.anim){X.anim.t=Math.min(1,X.anim.t+dt/.32);const e=1-(1-X.anim.t)**3;X.pos.lerpVectors(X.anim.from,X.anim.to,e);X.f.position.set(X.pos.x,0,X.pos.z);if(X.anim.t>=1)X.anim=null}
     const d=Math.hypot(P.pos.x-X.pos.x,P.pos.z-X.pos.z);
@@ -1597,7 +1597,7 @@ function stepCh2(dt){const L=cur;
   if(debris.length)debrisStep(dt);
   if(L.fireL)L.fireL.intensity=Math.random()<.04?.4:3.6;
   if(L.logs){L.logT+=dt;for(const lg of L.logs){const u=(L.logT+lg.r*.47)%2.6;let y=3.9;if(u>1.6&&u<1.78)y=3.9-(u-1.6)/.18*3.48;else if(u>=1.78&&u<2.2)y=.42;else if(u>=2.2)y=.42+(u-2.2)/.4*3.48;
-      if(y<.5&&lg.m.position.y>=.5){sfxThud(.6);CH.shake=Math.max(CH.shake||0,0)}lg.m.position.y=y;
+      if(y<.5&&lg.m.position.y>=.5){playSndAt('slam',lg.m.position,.9,18);CH.shake=Math.max(CH.shake||0,0)}lg.m.position.y=y;
       if(y<1.7&&Math.abs(P.pos.x-lg.p.x)<1.05&&Math.abs(P.pos.z-lg.p.z)<.6&&P.pos.y<y){playSnd('slap',1.2);cur.lastLine=pick(['Crushed. Flat. Two dimensional.','The slabs fall on a rhythm. You fall on the floor.','Flat. Like a pancake. Like your chances.']);shatterDeath();return}}}}
 /* ---------- Skitter: the thing in the walls ---------- */
 let SCREAMBUF=null;async function loadScream(){if(SCREAMBUF)return;try{const A=SFX.ctx;if(!A)return;const s=await (await fetch('scream.b64.txt')).text();const b=Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));SCREAMBUF=await A.decodeAudioData(b.buffer)}catch(e){}}
@@ -1686,7 +1686,7 @@ function platsStep(L,dt){const now=performance.now()/1000;
     if(pl.spike){const sk=pl.spike,on=stand;
       if(sk.state==='down'&&on){sk.state='arm';sk.t=0;sfxClick()}
       else if(sk.state==='arm'){sk.t+=dt;sk.grp.position.y=-.5+Math.sin(sk.t*60)*.03+.08;if(sk.t>(pl.type==='spike'?.32:.55)){sk.state='up';sk.t=0}}
-      else if(sk.state==='up'){sk.t+=dt;sk.grp.position.y=Math.min(0,sk.grp.position.y+dt*14);if(on&&sk.grp.position.y>-.25){cur.lastLine=pick(['The platform had opinions about your feet.','Landing is your problem. I did say.','Pointy. In low gravity, you even bounce onto them twice.']);shatterDeath();return}if(sk.t>1.2){sk.state='down';sk.t=0}}
+      else if(sk.state==='up'){sk.t+=dt;sk.grp.position.y=Math.min(0,sk.grp.position.y+dt*14);if(on&&sk.grp.position.y>-.25){cur.lastLine=pick(['The platform had opinions about your feet.','Landing is your problem. I did say.','Pointy. In low gravity, you even bounce onto them twice.']);shatterDeath('stab');return}if(sk.t>1.2){sk.state='down';sk.t=0}}
       else if(sk.state==='down')sk.grp.position.y=Math.max(-.5,sk.grp.position.y-dt*3)}}}
 function sfxAxe(kind,pos){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d>60)return;
   const t=A.currentTime,vol=Math.min(1,1.6/(1+d*.35)),cut=Math.max(380,9000/(1+d*.5)),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.Q.value=.7;const g=A.createGain();g.gain.value=vol;lp.connect(g);let out=g;
@@ -1729,7 +1729,7 @@ function flashStep(L,dt){const F=L.fb;
   F.t-=dt;if(F.t<=0){const free=F.drums.filter(d=>!d.on);const n=Math.random()<.35?2:1,lanes=[0,1,2].sort(()=>Math.random()-.5).slice(0,n);
     for(const ln of lanes){const d=free.pop();if(!d)break;d.on=true;d.lane=ln;d.z=F.zTop-1;d.g.visible=true;d.g.position.set(F.lanes[ln],.9,d.z)}F.t=1+Math.random()*.9}
   for(const d of F.drums){if(!d.on)continue;d.z+=dt*7.5;d.g.position.z=d.z;d.g.rotation.x+=dt*7.5/.9;
-    if(Math.abs(P.pos.x-F.lanes[d.lane])<F.lw/2-.05&&Math.abs(P.pos.z-d.z)<1.15&&P.pos.y<1.8){cur.lastLine=pick(['Flattened. Blind and flat.','You could not see it. It could definitely see you.','Rolled over, like a good little subject.']);shatterDeath();return}
+    if(Math.abs(P.pos.x-F.lanes[d.lane])<F.lw/2-.05&&Math.abs(P.pos.z-d.z)<1.15&&P.pos.y<1.8){cur.lastLine=pick(['Flattened. Blind and flat.','You could not see it. It could definitely see you.','Rolled over, like a good little subject.']);shatterDeath('stab');return}
     if(d.z>F.zEnd+3){d.on=false;d.g.visible=false}}
   F.timer-=dt;if(F.timer<=0&&!F.nade){const fw=V(0,0,-1),land=V(THREE.MathUtils.clamp(P.pos.x+(Math.random()-.5)*4,F.xl+1,F.xr-1),0,Math.max(F.zTop+1,P.pos.z-2.5-Math.random()*2.5));
     F.nade={from:V(land.x+(Math.random()-.5)*3,3.6,land.z-8),to:land,t:0,beeps:0};F.nadeM.visible=true;sfxClick()}
@@ -1741,8 +1741,12 @@ function flashStep(L,dt){const F=L.fb;
   if(CH.shake>0){camera.position.x+=(Math.random()-.5)*CH.shake;camera.position.y+=(Math.random()-.5)*CH.shake;CH.shake*=.85}}
 function sfxBeep(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=1900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.1)}
 /* ---------- meme sound effects ---------- */
-const SND={},SNDF={bonecrack:'bonecrack',slap:'slap',pipe:'pipe',pluh:'pluh'};
+const SND={},SNDF={bonecrack:'bonecrack',slap:'slap',pipe:'pipe',pluh:'pluh',slam:'slam',crumble:'crumble',stab:'stab',pierce:'pierce'};
 function loadSnds(){const A=SFX.ctx;if(!A)return;for(const k in SNDF){if(SND[k])continue;SND[k]='loading';fetch(SNDF[k]+'.b64.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s){SND[k]=null;return}const b=Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));return A.decodeAudioData(b.buffer).then(buf=>SND[k]=buf)}).catch(()=>SND[k]=null)}}
+let lastRock=0;function playSndAt(k,pos,vol=1,maxD=26){if(!save.voice)return;const A=SFX.ctx,b=SND[k];if(!A||!b||b==='loading')return;const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d>maxD)return;
+  if(k==='slam'){const n=performance.now();if(n-lastRock<380&&d>3)return;lastRock=n}
+  const s=A.createBufferSource(),g=A.createGain(),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.max(420,12000/(1+d*.45));s.buffer=b;s.playbackRate.value=.92+Math.random()*.16;g.gain.value=vol*Math.min(1,1.8/(1+d*.3));s.connect(lp).connect(g);let out=g;
+  if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,(Math.cos(yaw)*dx-Math.sin(yaw)*dz)/(4+d*.2)));g.connect(p);out=p}out.connect(A.destination);s.start()}
 function playSnd(k,vol=1,rate=1){if(!save.voice)return;const A=SFX.ctx,b=SND[k];if(!A||!b||b==='loading')return;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(A.destination);s.start()}
 /* ---------- the metal pipe: sometimes one just falls on you ---------- */
 const pipeMat=new THREE.MeshStandardMaterial({color:0x8d939b,roughness:.35,metalness:.85});let PIPE=null;
@@ -1831,7 +1835,7 @@ function axesStep(L,dt){const now=performance.now()/1000;
     else if(a.type==='spin'){const ang=now*a.sp+a.ph;a.hub.rotation.y=ang;{const half=Math.floor(ang/Math.PI);if(half!==a.lh){a.lh=half;sfxAxe('spin',V(a.hub.position.x,0,a.z))}}if(Math.abs(P.pos.z-a.z)<2.9&&P.pos.y<.9){const pa=Math.atan2(-(P.pos.z-a.z),P.pos.x-a.hub.position.x),d=Math.hypot(P.pos.x-a.hub.position.x,P.pos.z-a.z);
         for(const s of[0,Math.PI]){let df=pa-(ang+s);df=Math.atan2(Math.sin(df),Math.cos(df));if(d>.5&&d<3.1&&Math.abs(df)<.32){axeKill();return}}}}
     else if(a.type==='chop'){const u=((now/a.per)+a.off)%1;let y;if(u<.55){y=WH-.3;a.sh.material.opacity=u>.3?(u-.3)/.25*.4:0}else if(u<.62){y=WH-.3-(u-.55)/.07*(WH-1.5);a.sh.material.opacity=.4}else if(u<.8){y=1.2;a.sh.material.opacity=.4}else{y=1.2+(u-.8)/.2*(WH-1.5);a.sh.material.opacity=0}
-      if(a.g.position.y>2&&y<2)sfxAxe('thud',V(a.x,0,a.z));a.g.position.y=y;if(y<2.2&&Math.abs(P.pos.x-a.x)<1.35&&Math.abs(P.pos.z-a.z)<.65){axeKill();return}}}}
+      if(a.g.position.y>2&&y<2){sfxAxe('thud',V(a.x,0,a.z));playSndAt('slam',V(a.x,0,a.z),.7)}a.g.position.y=y;if(y<2.2&&Math.abs(P.pos.x-a.x)<1.35&&Math.abs(P.pos.z-a.z)<.65){axeKill();return}}}}
 let TROLL=null;
 function trollPortal(L){L.portalTrolled=true;state='tptroll';keys.clear();const X=L.exit,dir=V(P.pos.x-X.pos.x,0,P.pos.z-X.pos.z).normalize(),at=X.pos.clone().addScaledVector(dir,.9).setY(1.15);
   const g=new THREE.Group();g.position.copy(at);g.lookAt(P.pos.x,1.15,P.pos.z);const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.09,12,40),new THREE.MeshBasicMaterial({color:0xb36bff}));
@@ -1843,7 +1847,7 @@ function trollStep(dt){const T=TROLL;if(!T)return;T.t+=dt;const u=T.t;T.sw.rotat
   if(u>.8&&!T.done){T.done=1;T.L.g.remove(T.g);const s=T.L.start;P.pos.set(s.x,0,s.z);P.vel.set(0,0,0);yaw=0;P.face=Math.PI;player.position.copy(P.pos);fade(false);state="play";TROLL=null;
     setTimeout(()=>speak(pick(['Oh, did you want to leave? The axes missed you. Go say hello again.','That portal was not on the floor plan. It is now.','Back to the start. Same axes. Same pattern. Different you.'])),300)}}
 function sfxPortal(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(80,t+.8);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.92)}
-function axeKill(){if(state!=='play')return;cur.lastLine=pick(['Sliced. Thinly.','The axe had a pattern. You did not.','You were in two places at once. Briefly.']);shatterDeath()}
+function axeKill(){if(state!=='play')return;cur.lastLine=pick(['Sliced. Thinly.','The axe had a pattern. You did not.','You were in two places at once. Briefly.']);shatterDeath('pierce')}
 function envDefault(){world.fog=new THREE.Fog(0xb7bac0,14,60);world.background=new THREE.Color(0xb7bac0);sun.intensity=1.8;hemi.intensity=1.5}
 function envFor(L){if(L.chase)return;if(L.stairs){stairsEnv(true);return}if(L.fog){world.fog=new THREE.Fog(0xa4a7ac,L.fog[0],L.fog[1]);world.background=new THREE.Color(0xa4a7ac);sun.intensity=1.2;hemi.intensity=1.2;return}envDefault()}
 /* chapter flow */
