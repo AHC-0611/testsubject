@@ -261,6 +261,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {clone as skClone} from 'three/addons/utils/SkeletonUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 {
 const $=id=>document.getElementById(id);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
@@ -1788,20 +1789,29 @@ function sfxBulk(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.
 function glassStep(){const L=cur;for(const gs of L.glass){if(!gs.s.solid||!BIG.on)continue;if(Math.abs(P.pos.x-gs.p.x)<1&&Math.abs(P.pos.z-gs.p.z)<1&&Math.abs(P.pos.y)<.08){gs.s.solid=false;gs.m.visible=false;sfxGlass();if(!L.saidGlass){L.saidGlass=1;cur.lastLine='Glass floor. Rated for small people. You stopped being small.'}}}}
 function sfxGlass(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime;for(let i=0;i<9;i++){const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=1800+Math.random()*4000;const s=t+Math.random()*.25;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.connect(g).connect(A.destination);o.start(s);o.stop(s+.32)}}
 /* ---------- Axe Gauntlet ---------- */
-const axeMetal=new THREE.MeshStandardMaterial({color:0xc9ced6,roughness:.3,metalness:.35,emissive:0x1a1c20}),axeWood=new THREE.MeshStandardMaterial({color:0x4b3a2c,roughness:.8});
-function axeHead(){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,.42);sh.quadraticCurveTo(.95,.62,1.05,0);sh.quadraticCurveTo(.95,-.62,0,-.42);sh.lineTo(0,.42);
-  const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1}),axeMetal);blade.position.z=-.04;g.add(blade);
-  const b2=blade.clone();b2.scale.x=-1;g.add(b2);return g}
+const axeMetal=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,metalness:.85,envMapIntensity:1.1}),axeIron=new THREE.MeshStandardMaterial({color:0x2e3238,roughness:.55,metalness:.7}),axeWood=new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:.75}),axeGrip=new THREE.MeshStandardMaterial({color:0x2a1d14,roughness:.95});
+let AXEENV=null;function axeEnv(){if(!AXEENV){const pm=new THREE.PMREMGenerator(renderer);AXEENV=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}return AXEENV}
+let AXEGEO=null;
+function axeBitGeo(){const sh=new THREE.Shape();sh.moveTo(.13,.2);sh.bezierCurveTo(.45,.24,.72,.5,.98,.62);sh.quadraticCurveTo(1.12,0,.98,-.62);sh.bezierCurveTo(.72,-.5,.45,-.24,.13,-.2);sh.lineTo(.13,.2);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false,curveSegments:24});geo.translate(0,0,-.11);const p=geo.attributes.position,col=new Float32Array(p.count*3),c1=new THREE.Color(0x4a4f57),c2=new THREE.Color(0xe8edf3),tmp=new THREE.Color();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);const reach=.98+.14*(1-Math.min(1,Math.abs(y)/.62)**2);const u=THREE.MathUtils.clamp((x-.13)/(reach-.13),0,1);p.setZ(i,p.getZ(i)*(1-.94*Math.pow(u,.75)));tmp.copy(c1).lerp(c2,u>.84?1:u*.35);col.set([tmp.r,tmp.g,tmp.b],i*3)}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();return geo}
+function axeHead(){if(!AXEGEO)AXEGEO=axeBitGeo();axeMetal.envMap=axeEnv();const g=new THREE.Group();
+  const a=new THREE.Mesh(AXEGEO,axeMetal);a.castShadow=true;g.add(a);const b=new THREE.Mesh(AXEGEO,axeMetal);b.rotation.y=Math.PI;b.castShadow=true;g.add(b);
+  const eye=new THREE.Mesh(new THREE.BoxGeometry(.3,.46,.27),axeIron);eye.castShadow=true;g.add(eye);
+  for(const y of[.25,-.25]){const cap=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.06,12),axeIron);cap.position.y=y;g.add(cap)}
+  for(const s of[-1,1]){const rv=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),axeIron);rv.position.set(s*.08,.1,.14);g.add(rv);const rv2=rv.clone();rv2.position.z=-.14;g.add(rv2)}
+  return g}
 function setupAxes(L){L.axes=[];const R=L.map.length,cx=L.ox,zOf=r=>L.grid[r][1].p.z;const pat=['pend','pend','pair','spin','pend','chop','pair','spin','chop','pend','pair','spin','chop','pend'];let r=R-6,i=0;
   while(r>=4){const type=pat[i%pat.length],z=zOf(r),sp=1.6+i*.09;
     if(type==='pend'||type==='pair'){for(let k=0;k<(type==='pair'?2:1);k++){const zz=z+(type==='pair'?(k?-.9:.9):0),piv=new THREE.Group();piv.position.set(cx,WH-.05,zz);L.g.add(piv);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.1,8),axeWood);pole.position.y=-1.55;piv.add(pole);const hd=axeHead();hd.position.y=-3.45;hd.rotation.z=Math.PI/2;hd.scale.setScalar(1.25);piv.add(hd);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,3.3,12),axeWood);pole.position.y=-1.7;pole.castShadow=true;piv.add(pole);for(let w=0;w<5;w++){const wr=new THREE.Mesh(new THREE.TorusGeometry(.088,.018,6,14),axeGrip);wr.rotation.x=Math.PI/2;wr.position.y=-.35-w*.09;piv.add(wr)}const hd=axeHead();hd.position.y=-3.45;hd.rotation.z=Math.PI/2;hd.scale.setScalar(1.25);piv.add(hd);
         const mount=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.5),fanBody);mount.position.y=.05;piv.add(mount);L.axes.push({type:'pend',piv,z:zz,amp:1.05,sp:sp*(k?1.07:1),ph:Math.random()*6+(k?Math.PI:0),len:3.45})}}
     else if(type==='spin'){const hub=new THREE.Group();hub.position.set(cx,.95,z);L.g.add(hub);const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.95,12),fanBody);post.position.set(cx,.47,z);L.g.add(post);
-      for(const s of[1,-1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.08),axeWood);arm.position.x=s*1.2;hub.add(arm);const hd=axeHead();hd.position.x=s*2.45;hd.rotation.y=Math.PI/2;hd.rotation.x=Math.PI/2;hd.scale.setScalar(.85);hub.add(hd)}
+      for(const s of[1,-1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.4,10),axeWood);arm.rotation.z=Math.PI/2;arm.position.x=s*1.2;hub.add(arm);const hd=axeHead();hd.position.x=s*2.45;hd.rotation.y=Math.PI/2;hd.rotation.x=Math.PI/2;hd.scale.setScalar(.85);hub.add(hd)}
       L.axes.push({type:'spin',hub,z,sp:sp*1.15*(i%2?1:-1),ph:Math.random()*6})}
     else if(type==='chop'){for(const side of[-1,1]){const g=new THREE.Group();const x=cx+side*1.5;g.position.set(x,WH-.3,z);L.g.add(g);const hd=axeHead();hd.rotation.z=-Math.PI/2;hd.scale.set(1.3,1.3,1.3);hd.position.y=-.9;g.add(hd);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),axeWood);pole.position.y=-.2;g.add(pole);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.08,1.2,12),axeWood);pole.position.y=-.1;g.add(pole);
         const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(x,.02,z);L.g.add(sh);
         L.axes.push({type:'chop',g,sh,x,z,per:1.7-i*.02,off:(side>0?.5:0)+Math.random()*.2})}}
     r-=3;i++}}
