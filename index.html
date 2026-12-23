@@ -198,7 +198,7 @@ button:disabled{opacity:.5;cursor:default}
     </div>
     <p id="newHats"></p>
     <div class="row"><button class="go" id="again">Play again</button><button id="finishLocker">Hats</button><button id="toMenu">Menu</button></div>
-    <p style="margin:12px 0 0;font-size:11px;opacity:.6;line-height:1.4">Nullity is based on <a href="https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1" target="_blank" rel="noopener">“Nightmare Creature 1#”</a> by <a href="https://sketchfab.com/Rodolfoisreal1423" target="_blank" rel="noopener">Idk</a>, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>. The eye is based on <a href="https://sketchfab.com/3d-models/eye-blend-a8259f43d41e4204a7e9746dfd112c30" target="_blank" rel="noopener">“Eye Blend”</a> by <a href="https://sketchfab.com/HPrendering" target="_blank" rel="noopener">Vinny Passmore</a>, and the thing in the walls on <a href="https://sketchfab.com/3d-models/spider-with-animation-ba8149ca471a4708bfdba07460450815" target="_blank" rel="noopener">“Spider with Animation”</a> by <a href="https://sketchfab.com/maksroberthut" target="_blank" rel="noopener">maksroberthut</a>, both licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>.</p>
+    <p style="margin:12px 0 0;font-size:11px;opacity:.6;line-height:1.4">Nullity is based on <a href="https://sketchfab.com/3d-models/nightmare-creature-1-9fb509d207d744babeb5d87a486f7de1" target="_blank" rel="noopener">“Nightmare Creature 1#”</a> by <a href="https://sketchfab.com/Rodolfoisreal1423" target="_blank" rel="noopener">Idk</a>, licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>. The eye is based on <a href="https://sketchfab.com/3d-models/eye-blend-a8259f43d41e4204a7e9746dfd112c30" target="_blank" rel="noopener">“Eye Blend”</a> by <a href="https://sketchfab.com/HPrendering" target="_blank" rel="noopener">Vinny Passmore</a>, and the thing in the walls on <a href="https://sketchfab.com/3d-models/spider-with-animation-ba8149ca471a4708bfdba07460450815" target="_blank" rel="noopener">“Spider with Animation”</a> by <a href="https://sketchfab.com/maksroberthut" target="_blank" rel="noopener">maksroberthut</a>, both licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>. The big guy is based on <a href="https://sketchfab.com/3d-models/bodybuilder-athletic-physique-8e38f4873349430aab5fcf03036cfa2b" target="_blank" rel="noopener">“Bodybuilder athletic physique”</a> by <a href="https://sketchfab.com/3dUVpro" target="_blank" rel="noopener">3dUVpro</a> (CC-BY-4.0).</p>
   </div>
 </div>
 
@@ -305,6 +305,7 @@ const texFloor=gridTex('#cfd2d6','#bdc0c5','#a4a8af',false);
 function scaleUV(geo,sx,sy,sz,tile=1){const uv=geo.attributes.uv,dims=[[sz,sy],[sz,sy],[sx,sz],[sx,sz],[sx,sy],[sx,sy]];
   for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i;uv.setXY(k,uv.getX(k)*dims[f][0]/tile,uv.getY(k)*dims[f][1]/tile)}uv.needsUpdate=true;return geo}
 const matLight=new THREE.MeshStandardMaterial({map:texLight,roughness:.9});const ML00=matLight;
+const glassFloorMat=new THREE.MeshStandardMaterial({map:texLight,roughness:.55,metalness:.08});var CRACKTEX=null;
 const matDark=new THREE.MeshStandardMaterial({map:texDark,roughness:.9});
 const matWall=new THREE.MeshStandardMaterial({map:texWall,roughness:.95});
 /* every room gets its own look: wall and floor tint, lamp colour, a trim line, and its own clutter */
@@ -316,6 +317,8 @@ const THEMES={
  'Low Gravity':{wall:0xbfc6d0,floor:0xd8dde4,lamp:0xe4eeff,acc:0x34507a},
  'The Fog':{wall:0xa9acb1,floor:0xc2c4c8,lamp:0xe6e8ec,acc:0x50545a},
  'Crusher Rows':{wall:0xc2bcb2,floor:0xd6d0c6,lamp:0xfff2dc,acc:0xb8692a},
+ 'Axe Gauntlet':{wall:0xbcb6ae,floor:0xd2ccc4,lamp:0xfff0dc,acc:0x8a2b22},
+ 'Bulk Up':{wall:0xc6cbd2,floor:0xdde1e6,lamp:0xe8f2ff,acc:0x2f6fb0},
  'Flashbang':{wall:0xc8cacd,floor:0xdcdde0,lamp:0xffffff,acc:0xe0a020},
  'The Break Room':{wall:0xcfc8ba,floor:0xdcd5c8,lamp:0xfff4e0,acc:0x2f6fb0},
  'Grey Hall':{wall:0xb7bcc4,lamp:0xdfe8ff,acc:0x5b626e,props:['cables']},
@@ -411,7 +414,9 @@ const LV=[
  {name:'Low Gravity',ch2:true,lowplat:true,grav:.42,intro:'I turned the gravity down to save power for myself. The platforms move. Some of them do not like being landed on. Some of them have opinions about your feet.',map:['#############', '#.....E.....#', '#...........#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#UUUUUUUUUUU#', '#...........#', '#.....S.....#', '#...........#', '#############']},
  {name:'The Fog',ch2:true,fog:[.5,6.5],intro:'The coolant leaked into my maintenance maze. You will not see much, and a lot of the floor is trapdoors. I would tell you which, but you are trying to kill me.',map:['#####################', '#E......V....V...V..#', '#.#####.#.###.#.###.#', '#......V..#.V....V#V#', '#V###.###.#.###.#V#.#', '#.#V..#V.V#V..#.#.V.#', '#.#V#.#.#V###.#V###.#', '#.V.#.#V..VVV...V.#.#', '#V###.#.###V#V###.#V#', '#.#V#.....VVV.#...#.#', '#.#.#.#.#.###V#.#.#.#', '#VVV#.#V#.V...#.#..V#', '###.#.###V#V###.#V###', '#........V.V#..V#..V#', '#.###.###V###V###.#V#', '#V#...#...V.VV#V..V.#', '#.#.#.###.#.###.#V#.#', '#V.V....#V#V.V#.#...#', '#######.#V###V###.#.#', '#..V.V#..V.V#...V..V#', '#V#.###.###V###.###.#', '#.#VV.......V..V....#', '###.#.###.#######.#V#', '#V..#...#V..V.V...#.#', '#.#.#V#.#V#V###.#V#.#', '#V#V..#...#..V#V.V..#', '#.#.#V###.###.#.#.#V#', '#VVVV......S..#....V#', '#####################']},
  {name:'Crusher Rows',ch2:true,intro:'My core is just past these slabs. They come down on a rhythm. I would hate for you to get flattened. That is a lie.',map:['#######', '###E###', '#.....#', '#GGGGG#', '#.....#', '#.....#', '#GGGGG#', '#.....#', '#.....#', '#GGGGG#', '#.....#', '#GGGGG#', '#.....#', '#.....#', '#GGGGG#', '#.....#', '#..S..#', '#.....#', '#######']},
+ {name:'Axe Gauntlet',ch2:true,axeRoom:true,intro:'My axe collection. Each one swings its own way. Some swing, some spin, some just drop. Learn every pattern. Or donate both halves of yourself to science.',map:['#####', '##E##', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '#.S.#', '#...#', '#####']},
  {name:'Flashbang',ch2:true,flash:true,intro:'Flashbangs. I bought them in bulk. When you hear beeping, look away. When you cannot see, remember where the drums were rolling.',map:['#########', '#...E...#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#...S...#', '#.......#', '#########']},
+ {name:'Bulk Up',ch2:true,intro:'Bulk Up. This room is for big subjects only. You are not a big subject. There is a chamber in there that fixes that. Probably. Mostly.',map:['###########', '#####E#####', '#####k#####', '#.........#', '#.qqq.qqq.#', '#.qqq.qqq.#', '#.qqq.qqq.#', '#.........#', '#####D#####', '#.........#', '#.M.....B.#', '#.........#', '#####k#####', '#.........#', '#....n....#', '#.........#', '#....S....#', '#.........#', '###########']},
  {name:'The Break Room',ch2:true,ch2last:true,intro:'Fine. You made it. This is just my break room. Totally safe. My core is definitely not in here. Sit down, 47. Rest.',map:['#############', '##E##########', '##W####F#####', '#...........#', '#.p...t...p.#', '#...........#', '#..t.....t..#', '#.....p.....#', '#.V.......V.#', '#...........#', '#.....S.....#', '#...........#', '#############']}
 ];
 
@@ -563,6 +568,20 @@ function buildLevel(i){
       const dome=new THREE.Mesh(new THREE.CylinderGeometry(.45,.5,.18,28),new THREE.MeshStandardMaterial({color:0xd8261c,emissive:0xd8261c,emissiveIntensity:.25,roughness:.4}));dome.position.set(p.x,.09,p.z);g.add(dome);
       L.buttons.push({cell,pad:dome,on:false,grp:ch==='Y'?'d':'b',red:true});continue}
     if(ch==='B'||ch==='b'){const pad=new THREE.Mesh(new THREE.BoxGeometry(1.5,.08,1.5),new THREE.MeshStandardMaterial({color:0x222222,emissive:ACC,emissiveIntensity:1.1}));pad.position.set(p.x,.04,p.z);g.add(pad);L.buttons.push({cell,pad,on:false,grp:ch==='B'?'d':'b'})}
+    if(ch==='k'){const fm=new THREE.Mesh(floorGeo,matLight);fm.position.set(p.x,-.3,p.z);fm.receiveShadow=true;g.add(fm);solid(fm,'floor');
+      const m=new THREE.Mesh(wallGeo,crackMat());m.position.set(p.x,WH/2,p.z);m.castShadow=m.receiveShadow=true;g.add(m);const s=solid(m,'crack');(L.cracks||(L.cracks=[])).push(s);continue}
+    if(ch==='M'){const fm=new THREE.Mesh(floorGeo,matLight);fm.position.set(p.x,-.3,p.z);fm.receiveShadow=true;g.add(fm);solid(fm,'floor');
+      const m2=new THREE.Mesh(new THREE.BoxGeometry(1.8,1.8,1.8),new THREE.MeshStandardMaterial({map:texDark,color:0x8c8f95,roughness:.7,metalness:.3}));
+      for(const y of[-.6,.6]){const band=new THREE.Mesh(new THREE.BoxGeometry(1.84,.16,1.84),new THREE.MeshStandardMaterial({color:0xe0a020,roughness:.5}));band.position.y=y;m2.add(band)}
+      const lb=label('500 KG','#1b1e24',1.2,.32,0);lb.position.set(0,0,.91);m2.add(lb);
+      m2.position.set(p.x,.9,p.z);m2.castShadow=true;g.add(m2);const s=solid(m2,'cube',{home:m2.position.clone(),vy:0,heavy:true});L.cubes.push(s);continue}
+    if(ch==='n'){const fm=new THREE.Mesh(floorGeo,matLight);fm.position.set(p.x,-.3,p.z);fm.receiveShadow=true;g.add(fm);solid(fm,'floor');
+      const base=new THREE.Mesh(new THREE.CylinderGeometry(1,1.05,.22,28),new THREE.MeshStandardMaterial({color:0x2a2e36,roughness:.5,metalness:.4}));base.position.set(p.x,.11,p.z);g.add(base);
+      const top=base.clone();top.position.y=3.3;g.add(top);
+      const glass=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,3.1,28,1,true),new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.22,roughness:.05,side:THREE.DoubleSide,depthWrite:false}));glass.position.set(p.x,1.75,p.z);g.add(glass);
+      const glow=new THREE.PointLight(0x7fd0ff,3,6,1.6);glow.position.set(p.x,2.6,p.z);g.add(glow);const sign=label('BULK CHAMBER','#2f6fb0',1.8,.34,0);sign.position.set(p.x,3.7,p.z+1.06);g.add(sign);
+      L.chamber={p:p.clone(),glow,glass};continue}
+    if(ch==='q'){const m=new THREE.Mesh(floorGeo,glassFloorMat);m.position.set(p.x,-.3,p.z);m.receiveShadow=true;g.add(m);const s=solid(m,'floor');hole(p,c,r,-6);(L.glass||(L.glass=[])).push({s,m,p:p.clone()});continue}
     if(ch==='C'){const m2=new THREE.Mesh(scaleUV(new THREE.BoxGeometry(1.05,1.05,1.05),1.05,1.05,1.05,.525),new THREE.MeshStandardMaterial({map:texDark,color:0xffd9c4,roughness:.6}));
       const band=new THREE.Mesh(new THREE.BoxGeometry(1.07,.13,1.07),new THREE.MeshStandardMaterial({color:ACC,emissive:ACC,emissiveIntensity:.4}));m2.add(band);
       m2.position.set(p.x,.525,p.z);m2.castShadow=true;g.add(m2);const s=solid(m2,'cube',{home:m2.position.clone(),vy:0});L.cubes.push(s)}
@@ -660,7 +679,7 @@ function resetLobby(){if(sitFit){seat.scale.y=sitFit.h/.46;seat.position.set(0,s
 resetLobby();
 
 /* ---------- player ---------- */
-const R=.33,H=1.75,G=24,JV=8.4,RUN=6.5,WALK=3;
+let R=.33,H=1.75;const G=24,JV=8.4,RUN=6.5,WALK=3;
 const P={pos:V(),vel:V(),grounded:false,ground:null,jumps:0,coyote:0,jumpBuf:0,face:Math.PI};
 let yaw=0,pitch=.22,dist=3.4;
 const player=new THREE.Group(),pivot=new THREE.Group();player.add(pivot);lobby.add(player);
@@ -827,7 +846,7 @@ const POP_LINES=['That floor had teeth. Surprise.','Hidden spikes. Very fair. I 
 const CRUSH_LINES=['Keep moving, I said. I did not say it. But you should have known.','Flattened. Like your chances.','The ceiling said hello. Loudly.'];
 const SPIKE_LINES=['Spikes. Pointy side up. As always.','You hugged the spikes. They did not hug back.','There is no correct way to sit on spikes. You found the worst one.'];
 const HINTS_X={0:'Hint: exits in here do not like you. Chase them.'};
-const HINTS={3:'Hint: cube stuck against a wall? Jump on top of it. Hard. It will go home.',2:'Hint: the colour of a button tells you nothing. I made sure of it.',10:'Hint: the cubes go on the plates. Before the walls get there. Obviously.',1:'Rule one: never trust the floor right in front of the exit.',4:'Hint: the obvious bridge is never the real one. Write that down.',5:'Hint: there is a direction called behind you. Look it up.',6:'Hint: orange lies too. Watch the floor around each button, not the button.',8:'Hint: spikes go up and down. Walk when they are down. Revolutionary.',11:'Hint: if a wall looks suspicious, walk into it. If an exit looks friendly, do not.',14:'Hint: one of the walls down there is not a wall. Unlike your chances.',13:'Hint: you have tried everything except the one thing in front of you.',12:'Hint: it is not actually loading. It never was.',17:'Hint: almost half this floor is not floor. Step where you have already seen someone survive. Oh wait.',18:'Hint: watch the fan lights. Orange means it is about to blow. Red means you should already be past it.',19:'Hint: freeze when the eye glows red, but not on the spike rows. Cross those only while it looks away. Half the floor is fake too.',20:'Hint: listen. The clicking comes from the side they are about to come out of. Step sideways. Sometimes there are two.',21:'Hint: tap jump, you float. If a platform starts shaking, leave. If it slides away, it saw you coming. Land on its edge next time.',22:'Hint: the maze has loops. If a corridor ate you, there is another way round.',23:'Hint: each row of slabs has its own beat. Wait for the one in front of you to lift.',25:'Hint: the obvious door is never the door. The vending machine is out of order. Is it though?',24:'Hint: turn the camera away from the grenade before it pops and the flash is weaker. Drums roll in lanes, so stay in an empty one.'};
+const HINTS={3:'Hint: cube stuck against a wall? Jump on top of it. Hard. It will go home.',2:'Hint: the colour of a button tells you nothing. I made sure of it.',10:'Hint: the cubes go on the plates. Before the walls get there. Obviously.',1:'Rule one: never trust the floor right in front of the exit.',4:'Hint: the obvious bridge is never the real one. Write that down.',5:'Hint: there is a direction called behind you. Look it up.',6:'Hint: orange lies too. Watch the floor around each button, not the button.',8:'Hint: spikes go up and down. Walk when they are down. Revolutionary.',11:'Hint: if a wall looks suspicious, walk into it. If an exit looks friendly, do not.',14:'Hint: one of the walls down there is not a wall. Unlike your chances.',13:'Hint: you have tried everything except the one thing in front of you.',12:'Hint: it is not actually loading. It never was.',17:'Hint: almost half this floor is not floor. Step where you have already seen someone survive. Oh wait.',18:'Hint: watch the fan lights. Orange means it is about to blow. Red means you should already be past it.',19:'Hint: freeze when the eye glows red, but not on the spike rows. Cross those only while it looks away. Half the floor is fake too.',20:'Hint: listen. The clicking comes from the side they are about to come out of. Step sideways. Sometimes there are two.',21:'Hint: tap jump, you float. If a platform starts shaking, leave. If it slides away, it saw you coming. Land on its edge next time.',22:'Hint: the maze has loops. If a corridor ate you, there is another way round.',23:'Hint: each row of slabs has its own beat. Wait for the one in front of you to lift.',27:'Hint: the obvious door is never the door. The vending machine is out of order. Is it though?',25:'Hint: turn the camera away from the grenade before it pops and the flash is weaker. Drums roll in lanes, so stay in an empty one.',24:'Hint: swinging axes are safe at the edges of their swing. Spinners can be jumped. Droppers show a shadow first.',26:'Hint: get in the chamber. Big guys smash cracked walls and push heavy crates. Big guys also break glass floors, so stick to the plain tiles.'};
 
 /* ---------- input ---------- */
 const keys=new Set();let state='loading';
@@ -891,7 +910,7 @@ function resetLevel(L){pipeClear();pipeArm(L);
   if(fallFade){fallFade=false;const f=$('fade');f.style.transition='';fade(false)}
   const gotGift=save.unlocked.includes('party');L.grid.flat().forEach(c=>{if(c.gift)c.gift.visible=!gotGift});
 }
-function loadLevel(i){stopEmote();pipeClear();loadSnds();gfxHold=Math.max(gfxHold,2.5);if(shards.length||hideBody)clearShards();level=i;cur=LV[i];if(i>0&&save.resume!==i){save.resume=i;persist()}LV.forEach((L,k)=>L.g.visible=k===i);resetLevel(cur);
+function loadLevel(i){stopEmote();if(BIG.on)setBig(false);pipeClear();loadSnds();gfxHold=Math.max(gfxHold,2.5);if(shards.length||hideBody)clearShards();level=i;cur=LV[i];if(i>0&&save.resume!==i){save.resume=i;persist()}LV.forEach((L,k)=>L.g.visible=k===i);resetLevel(cur);
   P.pos.copy(cur.start);P.vel.set(0,0,0);P.jumps=0;flipT=-1;landT=0;yaw=0;pitch=.22;P.face=Math.PI;camLag=null;$('lvl').textContent=LV[i].name;$('airChip').hidden=!LV[i].air;$('hudSkip').hidden=i!==0;if(LV[i].stairs){if(!cur.stairsSet)setupStairs(cur);cur.loops=0}envFor(cur);resetCh2(cur);$('lvlCh').textContent=LV[i].ch2?'Lower Levels':'Null';if(LV[i].body){makeCorpse(cur);cur.saw12=0}if(LV[i].chase){chaseReset(CH.isRetry);CH.isRetry=false}}
 function cellAt(x,z){const L=cur,c=Math.round((x-L.ox)/TILE+(L.cols-1)/2),r=Math.round(z/TILE+(L.rows-1));return L.grid[r]?.[c]}
 
@@ -1029,6 +1048,9 @@ function moveAxis(ax,d){
   for(const s of cur.solids){if(!hit(s,P.pos))continue;
     if(ax==='y'){if(d>0&&P.pos.y-s.max.y<-.6){P.pos.y=s.min.y-H;P.vel.y=0}else{P.pos.y=s.max.y;if(P.vel.y<0)fallSpeed=-P.vel.y;P.vel.y=0;P.grounded=true;P.ground=s}}
     else{
+      if(s.kind==='crack'&&BIG.on){smashWall(s);continue}
+      if(s.kind==='crack'&&!BIG.on&&performance.now()-(window.__crT||0)>4000){window.__crT=performance.now();setSub('THE SUPERVISOR:  That wall is cracked. You are not strong enough. Look at your little arms.')}
+      if(s.kind==='cube'&&s.heavy&&!BIG.on){if(performance.now()-(window.__hvT||0)>4000){window.__hvT=performance.now();setSub('THE SUPERVISOR:  That crate weighs half a tonne. You weigh about as much as a sandwich.')}}else
       if(s.kind==='cube'&&Math.abs(d)>1e-4&&P.pos.y<s.max.y-.4){const amt=d>0?(P.pos[ax]+R)-s.min[ax]+1e-4:(P.pos[ax]-R)-s.max[ax]-1e-4;if(Math.abs(amt)<Math.abs(d)+.05&&pushCube(s,ax,amt)){pushT=.15;continue}}
       if(s.kind==='step'&&s.max.y-P.pos.y<=.32){stepOff+=P.pos.y-s.max.y;P.pos.y=s.max.y+1e-3;P.vel.y=Math.max(0,P.vel.y);P.grounded=true;P.ground=s;continue}
       const lo=s.min[ax]-R-1e-4,hi=s.max[ax]+R+1e-4;P.pos[ax]=d>0?lo:d<0?hi:(P.pos[ax]-lo<hi-P.pos[ax]?lo:hi);P.vel[ax]=0}}
@@ -1046,6 +1068,7 @@ function step(dt){
   const grpOn={};for(const b of L.buttons)grpOn[b.grp]??=true;
   for(const b of L.buttons){const p=b.cell.p;let on=P.grounded&&Math.abs(P.pos.x-p.x)<1&&Math.abs(P.pos.z-p.z)<1&&P.pos.y<.3;
     for(const c of L.cubes)if(Math.abs(c.mesh.position.x-p.x)<1&&Math.abs(c.mesh.position.z-p.z)<1&&c.min.y>-.1&&c.min.y<.3)on=true;
+    if(on&&!b.on&&P.grounded&&Math.abs(P.pos.x-p.x)<1&&Math.abs(P.pos.z-p.z)<1&&Math.random()<.3)pipeDrop(V(P.pos.x,0,P.pos.z));
     if(on!==b.on){b.on=on;if(b.red){b.pad.position.y=on?.03:.09;b.pad.material.emissiveIntensity=on?1.2:.25}else{b.pad.material.emissive.set(on?0x55e08a:ACC);b.pad.position.y=on?.01:.04}}
     if(!b.on)grpOn[b.grp]=false}
   L.latched??={};for(const k in grpOn)if(grpOn[k]&&L.latch)L.latched[k]=true;
@@ -1066,13 +1089,13 @@ function step(dt){
   if(EMO.id!=null&&(ix||iz||P.jumpBuf>0))stopEmote();
   fwd.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
   wish.set(0,0,0).addScaledVector(fwd,iz).addScaledVector(right,ix);
-  if(wish.lengthSq()>0)wish.normalize().multiplyScalar(pushT>0?2.6:keys.has('ShiftLeft')||keys.has('ShiftRight')?WALK:RUN);
+  if(wish.lengthSq()>0)wish.normalize().multiplyScalar((pushT>0?2.6:keys.has('ShiftLeft')||keys.has('ShiftRight')?WALK:RUN)*(BIG.on?.82:1));
   pushT-=dt;
   const k=1-Math.exp(-(P.grounded?16:6)*dt);
   P.vel.x+=(wish.x-P.vel.x)*k;P.vel.z+=(wish.z-P.vel.z)*k;
   P.coyote=P.grounded?.12:P.coyote-dt;P.jumpBuf-=dt;
   if(P.jumpBuf>0){
-    if(P.grounded||P.coyote>0&&P.jumps===0){P.vel.y=JV;P.jumps=1;P.jumpBuf=0;P.coyote=0}
+    if(P.grounded||P.coyote>0&&P.jumps===0){P.vel.y=JV*(BIG.on?.82:1);P.jumps=1;P.jumpBuf=0;P.coyote=0}
     else if(P.jumps<2){P.vel.y=JV*.6;P.jumps=2;P.jumpBuf=0;flipT=0}}
   P.vel.y=Math.max(-40,P.vel.y-G*(cur.grav||1)*dt);
   const wasG=P.grounded;P.grounded=false;P.ground=null;
@@ -1098,11 +1121,11 @@ function step(dt){
   {const c=cellAt(P.pos.x,P.pos.z);if(c&&c.crush&&c.crush.t<0&&P.pos.y<1)c.crush.t=0}
   if(L.exit){const X=L.exit;if(X.anim){X.anim.t=Math.min(1,X.anim.t+dt/.32);const e=1-(1-X.anim.t)**3;X.pos.lerpVectors(X.anim.from,X.anim.to,e);X.f.position.set(X.pos.x,0,X.pos.z);if(X.anim.t>=1)X.anim=null}
     const d=Math.hypot(P.pos.x-X.pos.x,P.pos.z-X.pos.z);
-    if(L.runPts&&X.idx<L.runPts.length-1&&d<3.1&&!X.anim){X.idx++;if(Math.random()<.2&&performance.now()-(window.__enqT||0)>8000){window.__enqT=performance.now();playSnd('enrique',.9,.95+Math.random()*.12)}X.anim={from:X.pos.clone(),to:L.runPts[X.idx].clone(),t:0}}
+    if(L.runPts&&X.idx<L.runPts.length-1&&d<3.1&&!X.anim){X.idx++;X.anim={from:X.pos.clone(),to:L.runPts[X.idx].clone(),t:0}}
     else if(L.count&&!X.anim&&d<2.6&&(X.dodged||0)<30){const opts=[];for(let r=1;r<=2;r++)for(let c=1;c<L.cols-1;c++)if(L.map[r][c]==='.'||L.map[r][c]==='E'){const p=L.grid[r][c].p;if(Math.hypot(p.x-P.pos.x,p.z-P.pos.z)>4)opts.push(p)}
-      if(opts.length){const tp=opts[Math.floor(Math.random()*opts.length)];if(Math.random()<.2&&performance.now()-(window.__enqT||0)>8000){window.__enqT=performance.now();playSnd('enrique',.9,.95+Math.random()*.12)}X.anim={from:X.pos.clone(),to:tp.clone(),t:0};X.dodged=(X.dodged||0)+1;toast(X.dodged>=30?'30. Fine. Go in.':X.dodged+'.')}else X.dodged=30}
+      if(opts.length){const tp=opts[Math.floor(Math.random()*opts.length)];X.anim={from:X.pos.clone(),to:tp.clone(),t:0};X.dodged=(X.dodged||0)+1;toast(X.dodged>=30?'30. Fine. Go in.':X.dodged+'.')}else X.dodged=30}
     else if(!L.runPts&&!L.chase&&!L.count&&!L.stairs&&!X.anim&&d<2.3&&(X.dodged||0)<(level>=7?2:1)){const opts=[];for(const k of[1,-1,2,-2]){const ch=(L.map[X.r]||'')[X.c+k*((X.dodged||0)%2?-1:1)];if(ch==='.'){opts.push(X.c+k*((X.dodged||0)%2?-1:1));break}}
-      if(opts.length){const nc=opts[0];if(Math.random()<.2&&performance.now()-(window.__enqT||0)>8000){window.__enqT=performance.now();playSnd('enrique',.9,.95+Math.random()*.12)}X.anim={from:X.pos.clone(),to:L.grid[X.r][nc].p.clone(),t:0};X.c=nc;X.dodged=(X.dodged||0)+1}else X.dodged=9}
+      if(opts.length){const nc=opts[0];X.anim={from:X.pos.clone(),to:L.grid[X.r][nc].p.clone(),t:0};X.c=nc;X.dodged=(X.dodged||0)+1}else X.dodged=9}
     else if(!X.anim&&d<.95&&P.pos.y>-.3&&(!L.runPts||X.idx===L.runPts.length-1)){levelDone();return}}
   if(!fallFade){const fc=cellAt(P.pos.x,P.pos.z),pitFall=fc&&fc.water;if(P.pos.y<(pitFall?-.6:-.12)){fallFade=true;if(!pitFall)playSnd('pluh',1.1);const f=$('fade');f.style.transition=pitFall?'opacity .55s ease-in':'opacity .06s linear';fade(true,'#000000')}}
   if(P.pos.y<-3.2){die();return}
@@ -1542,7 +1565,8 @@ function resetCh2(L){if(L.sinks)for(const s of L.sinks){s.t=0;s.m.position.y=s.y
   if(L.watcherPos&&!L.watcher)makeWatcher(L);if(L.watcher){const w=L.watcher;w.st='away';w.t=2+Math.random()*2;w.k=0;w.g.quaternion.copy(w.qAway);w.red.intensity=0;for(const m of w.iris){m.emissiveIntensity=0;m.color.setHex(0xffffff)}}
   if(L.spider){if(!L.sp)setupSpider(L);spiderReset(L)}
   if(L.grav&&!L.ceilSolid){const w=L.cols*TILE,d=L.rows*TILE;L.solids.push({kind:'wall',solid:true,min:V(L.ox-w/2,WH,-(L.rows)*TILE),max:V(L.ox+w/2,WH+2,TILE)});L.ceilSolid=true}
-  L.logT=0;if(L.flash){if(!L.fb)setupFlash(L);flashReset(L)}setupPit(L);if(L.lowplat){setupPlats(L);platsReset(L)}if(L.wind&&!L.fans)setupFans(L);if(L.fans)for(const f of L.fans){f.t=f.off;f.spin=0}
+  L.logT=0;if(L.axeRoom&&!L.axes)setupAxes(L);if(L.cracks)for(const s of L.cracks){s.solid=true;s.mesh.visible=true}if(L.glass)for(const gs of L.glass){gs.s.solid=true;gs.m.visible=true}if(L.cubes)for(const c of L.cubes)if(c.heavy&&c.home){c.mesh.position.copy(c.home);setBounds(c)}if(L.chamber)L.chamber.busy=false;if(BIG.on)setBig(false);L.saidSmash=0;L.saidGlass=0;if(L.chamber)buildBig();
+  if(L.flash){if(!L.fb)setupFlash(L);flashReset(L)}setupPit(L);if(L.lowplat){setupPlats(L);platsReset(L)}if(L.wind&&!L.fans)setupFans(L);if(L.fans)for(const f of L.fans){f.t=f.off;f.spin=0}
 
   if(L.name==='The Break Room'&&!L.deco){L.deco=1;const M=L.map;for(let r=0;r<M.length;r++)for(let c=0;c<M[r].length;c++){const p=L.grid[r][c].p;
       if(M[r][c]==='W'){const fp=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.3,.6),new THREE.MeshStandardMaterial({color:0x2f6fb0,roughness:.5}));fp.position.set(p.x,1.15,p.z+.75);L.g.add(fp);
@@ -1565,6 +1589,10 @@ function stepCh2(dt){const L=cur;
   if(L.sp)spiderStep(L,dt);
   if(L.plats)platsStep(L,dt);
   if(L.fb)flashStep(L,dt);
+  if(L.axes)axesStep(L,dt);
+  if(L.chamber)chamberStep(dt);
+  if(L.glass)glassStep();
+  if(debris.length)debrisStep(dt);
   if(L.fireL)L.fireL.intensity=Math.random()<.04?.4:3.6;
   if(L.logs){L.logT+=dt;for(const lg of L.logs){const u=(L.logT+lg.r*.47)%2.6;let y=3.9;if(u>1.6&&u<1.78)y=3.9-(u-1.6)/.18*3.48;else if(u>=1.78&&u<2.2)y=.42;else if(u>=2.2)y=.42+(u-2.2)/.4*3.48;
       if(y<.5&&lg.m.position.y>=.5){sfxThud(.6);CH.shake=Math.max(CH.shake||0,0)}lg.m.position.y=y;
@@ -1704,14 +1732,15 @@ function flashStep(L,dt){const F=L.fb;
   if(CH.shake>0){camera.position.x+=(Math.random()-.5)*CH.shake;camera.position.y+=(Math.random()-.5)*CH.shake;CH.shake*=.85}}
 function sfxBeep(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=1900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.1)}
 /* ---------- meme sound effects ---------- */
-const SND={},SNDF={fart:'fart',enrique:'enrique',bonecrack:'bonecrack',slap:'slap',pipe:'pipe',pluh:'pluh'};
+const SND={},SNDF={bonecrack:'bonecrack',slap:'slap',pipe:'pipe',pluh:'pluh'};
 function loadSnds(){const A=SFX.ctx;if(!A)return;for(const k in SNDF){if(SND[k])continue;SND[k]='loading';fetch(SNDF[k]+'.b64.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s){SND[k]=null;return}const b=Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));return A.decodeAudioData(b.buffer).then(buf=>SND[k]=buf)}).catch(()=>SND[k]=null)}}
 function playSnd(k,vol=1,rate=1){if(!save.voice)return;const A=SFX.ctx,b=SND[k];if(!A||!b||b==='loading')return;const s=A.createBufferSource(),g=A.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g).connect(A.destination);s.start()}
 /* ---------- the metal pipe: sometimes one just falls on you ---------- */
 const pipeMat=new THREE.MeshStandardMaterial({color:0x8d939b,roughness:.35,metalness:.85});let PIPE=null;
-function pipeArm(L){PIPE=null;if(L.chase||L.stairs||L.wait||L.ch2last===undefined&&false)return;if(Math.random()<.14)PIPE={armT:2+Math.random()*10,st:'wait'}}
+function pipeArm(L){PIPE=null}
+function pipeDrop(at){if(PIPE||state!=='play')return;PIPE={armT:0,st:'wait',forceAt:at.clone()}}
 function pipeStep(dt){if(!PIPE||state!=='play')return;const L=cur;
-  if(PIPE.st==='wait'){if(Math.hypot(P.vel.x,P.vel.z)>.5)PIPE.armT-=dt;if(PIPE.armT<=0){PIPE.st='warn';PIPE.t=0;PIPE.at=P.pos.clone().add(V(P.vel.x*.35,0,P.vel.z*.35));
+  if(PIPE.st==='wait'){PIPE.armT-=dt;if(PIPE.armT<=0){PIPE.st='warn';PIPE.t=0;PIPE.at=PIPE.forceAt?PIPE.forceAt.clone():P.pos.clone();
       const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.6,12),pipeMat);m.rotation.z=Math.PI/2;m.rotation.y=Math.random()*3;m.position.set(PIPE.at.x,WH-.1,PIPE.at.z);m.castShadow=true;L.g.add(m);PIPE.m=m;
       const sh=new THREE.Mesh(new THREE.CircleGeometry(.6,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(PIPE.at.x,.02,PIPE.at.z);L.g.add(sh);PIPE.sh=sh}}
   else if(PIPE.st==='warn'){PIPE.t+=dt;PIPE.sh.material.opacity=Math.min(.45,PIPE.t*.8);PIPE.m.position.y=WH-.1+Math.sin(PIPE.t*40)*.02;if(PIPE.t>.65){PIPE.st='fall';PIPE.v=0}}
@@ -1719,6 +1748,73 @@ function pipeStep(dt){if(!PIPE||state!=='play')return;const L=cur;
     if(PIPE.m.position.y<P.pos.y+H+.1&&Math.hypot(P.pos.x-PIPE.at.x,P.pos.z-PIPE.at.z)<.75&&PIPE.m.position.y>P.pos.y+.8){playSnd('pipe',1.2);CH.shake=.4;PIPE.st='done';cur.lastLine=pick(['Metal pipe. From the ceiling. Classic.','Bonk.','That pipe has been waiting there since Subject 1.']);die();return}
     if(PIPE.m.position.y<.1){PIPE.m.position.y=.1;playSnd('pipe',1);PIPE.st='done';PIPE.sh.visible=false}}}
 function pipeClear(){if(PIPE){PIPE.m&&PIPE.m.parent&&PIPE.m.parent.remove(PIPE.m);PIPE.sh&&PIPE.sh.parent&&PIPE.sh.parent.remove(PIPE.sh)}PIPE=null}
+/* ---------- Bulk: the big guy ---------- */
+function crackMat(){if(!CRACKTEX){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#b9bcc2';x.fillRect(0,0,256,256);x.strokeStyle='#5c6068';x.lineWidth=3;
+    const crack=(x0,y0,n)=>{let px=x0,py=y0;x.beginPath();x.moveTo(px,py);for(let i=0;i<n;i++){px+=(Math.random()-.5)*60;py+=Math.random()*40;x.lineTo(px,py)}x.stroke()};for(let k=0;k<7;k++)crack(60+Math.random()*140,Math.random()*60,7);
+    CRACKTEX=new THREE.CanvasTexture(c);CRACKTEX.colorSpace=THREE.SRGBColorSpace}return new THREE.MeshStandardMaterial({map:CRACKTEX,roughness:.9})}
+const debris=[];
+function smashWall(s){if(!s.solid)return;s.solid=false;s.mesh.visible=false;CH.shake=.5;sfxThud(1.5);playSnd('bonecrack',.8,.6);
+  const p=s.mesh.position;for(let i=0;i<18;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.3+Math.random()*.4,.3+Math.random()*.4,.3+Math.random()*.3),s.mesh.material);m.position.set(p.x+(Math.random()-.5)*1.6,.4+Math.random()*3.4,p.z+(Math.random()-.5)*1.6);cur.g.add(m);
+    const dir=V(p.x-P.pos.x,0,p.z-P.pos.z).normalize();debris.push({m,v:V(dir.x*6+(Math.random()-.5)*4,2+Math.random()*4,dir.z*6+(Math.random()-.5)*4),t:0})}
+  if(!cur.saidSmash){cur.saidSmash=1;setTimeout(()=>speak('That wall was load bearing. Probably. Keep going.'),400)}}
+function debrisStep(dt){for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.t+=dt;d.v.y-=20*dt;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<.15){d.m.position.y=.15;d.v.multiplyScalar(.4);d.v.y=Math.abs(d.v.y)*.3}d.m.rotation.x+=dt*4;if(d.t>4){d.m.parent&&d.m.parent.remove(d.m);debris.splice(i,1)}}}
+const BIG={on:false,meshes:null,building:null,scales:null};
+function buildBig(){if(BIG.building)return BIG.building;BIG.building=(async()=>{const gl=await loadGLB('bulk.b64.txt');if(!gl||!model)return null;
+  const sms=[];model.traverse(o=>{if(o.isSkinnedMesh)sms.push(o)});const sm0=sms[0],skel=sm0.skeleton,inv0=sm0.bindMatrix.clone().invert();
+  const rp=[],rj=[],rw=[],rmn=V(1e9,1e9,1e9),rmx=V(-1e9,-1e9,-1e9),tv=V();
+  for(const sm of sms){const pa=sm.geometry.attributes.position,ja=sm.geometry.attributes.skinIndex,wa=sm.geometry.attributes.skinWeight,m=inv0.clone().multiply(sm.bindMatrix);
+    for(let i=0;i<pa.count;i++){tv.fromBufferAttribute(pa,i).applyMatrix4(m);rp.push(tv.x,tv.y,tv.z);rmn.min(tv);rmx.max(tv);rj.push(ja.getX(i),ja.getY(i),ja.getZ(i),ja.getW(i));rw.push(wa.getX(i),wa.getY(i),wa.getZ(i),wa.getW(i))}}
+  const N=rp.length/3,cs=.05,grid=new Map(),key=(x,y,z)=>x+','+y+','+z;for(let i=0;i<N;i++){const k=key(Math.floor(rp[i*3]/cs),Math.floor(rp[i*3+1]/cs),Math.floor(rp[i*3+2]/cs));let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
+  gl.scene.updateMatrixWorld(true);const parts=[],bmn=V(1e9,1e9,1e9),bmx=V(-1e9,-1e9,-1e9);
+  gl.scene.traverse(o=>{if(!o.isMesh)return;const pa=o.geometry.attributes.position,arr=new Float32Array(pa.count*3);for(let i=0;i<pa.count;i++){tv.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);arr.set([tv.x,tv.y,tv.z],i*3);bmn.min(tv);bmx.max(tv)}parts.push({arr,index:o.geometry.index})});
+  const rH=rmx.y-rmn.y,bH=bmx.y-bmn.y,rW=rmx.x-rmn.x,bW=bmx.x-bmn.x,rc=V((rmn.x+rmx.x)/2,0,(rmn.z+rmx.z)/2),bc=V((bmn.x+bmx.x)/2,0,(bmn.z+bmx.z)/2),ys=rH/bH,xs=rW/bW;
+  const mat=skinMat.clone();const meshes=[];
+  for(const pt of parts){const n=pt.arr.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+    for(let i=0;i<n;i++){const x=(pt.arr[i*3]-bc.x)*xs+rc.x,y=(pt.arr[i*3+1]-bmn.y)*ys+rmn.y,z=(pt.arr[i*3+2]-bc.z)*ys+rc.z;pt.arr[i*3]=x;pt.arr[i*3+1]=y;pt.arr[i*3+2]=z;
+      const gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);let best=-1,bd=1e9;
+      for(let r=1;r<=6&&best<0;r++){for(let a=-r;a<=r;a++)for(let b=-r;b<=r;b++)for(let c=-r;c<=r;c++){const l=grid.get(key(gx+a,gy+b,gz+c));if(!l)continue;for(const j of l){const dx=rp[j*3]-x,dy=rp[j*3+1]-y,dz=rp[j*3+2]-z,d=dx*dx+dy*dy+dz*dz;if(d<bd){bd=d;best=j}}}}
+      if(best<0)best=0;for(let k=0;k<4;k++){si[i*4+k]=rj[best*4+k];sw[i*4+k]=rw[best*4+k]}}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pt.arr,3));if(pt.index)geo.setIndex(Array.from(pt.index.array));geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));geo.computeVertexNormals();
+    const m=new THREE.SkinnedMesh(geo,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;sm0.parent.add(m);m.bind(skel,sm0.bindMatrix.clone());m.visible=false;meshes.push(m)}
+  BIG.meshes=meshes;BIG.sms=sms;return meshes})();return BIG.building}
+async function setBig(on){if(on===BIG.on)return;if(on){await buildBig();if(!BIG.meshes)return}BIG.on=on;
+  for(const m of BIG.sms||[])m.visible=!on;for(const m of BIG.meshes||[])m.visible=on;const wf=model&&model.getObjectByName('waistFill');if(wf)wf.visible=!on;
+  for(const [b,s] of Object.entries(BODY))if(B[b]){if(on)B[b].scale.set(1,1,1);else B[b].scale.set(...s)}
+  const k=on?1.3:1;if(pivot)pivot.scale.setScalar(k);R=on?.46:.33;H=on?2.25:1.75}
+function chamberStep(dt){const L=cur,C=L.chamber;if(!C)return;C.glow.intensity=3+Math.sin(performance.now()/300)*1;
+  if(!BIG.on&&!C.busy&&P.grounded&&Math.hypot(P.pos.x-C.p.x,P.pos.z-C.p.z)<.7){C.busy=true;keys.clear();P.vel.set(0,0,0);P.pos.x=C.p.x;P.pos.z=C.p.z;const f=$('fade');f.style.transition='opacity .25s';
+    sfxBulk();setTimeout(()=>{fade(true,'#ffffff');setTimeout(async()=>{await setBig(true);fade(false);C.busy=false;toast('BULK MODE');speak('Experimental formula. Side effects include muscles. And the floor not liking you.')},450)},500)}}
+function sfxBulk(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='sawtooth';o.frequency.setValueAtTime(60,t);o.frequency.exponentialRampToValueAtTime(420,t+1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.2);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(A.destination);o.start(t);o.stop(t+1.25);setTimeout(()=>sfxThud(1.6),950)}
+function glassStep(){const L=cur;for(const gs of L.glass){if(!gs.s.solid||!BIG.on)continue;if(Math.abs(P.pos.x-gs.p.x)<1&&Math.abs(P.pos.z-gs.p.z)<1&&Math.abs(P.pos.y)<.08){gs.s.solid=false;gs.m.visible=false;sfxGlass();if(!L.saidGlass){L.saidGlass=1;cur.lastLine='Glass floor. Rated for small people. You stopped being small.'}}}}
+function sfxGlass(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime;for(let i=0;i<9;i++){const o=A.createOscillator(),g=A.createGain();o.type='triangle';o.frequency.value=1800+Math.random()*4000;const s=t+Math.random()*.25;g.gain.setValueAtTime(.12,s);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.connect(g).connect(A.destination);o.start(s);o.stop(s+.32)}}
+/* ---------- Axe Gauntlet ---------- */
+const axeMetal=new THREE.MeshStandardMaterial({color:0xc9ced6,roughness:.3,metalness:.35,emissive:0x1a1c20}),axeWood=new THREE.MeshStandardMaterial({color:0x4b3a2c,roughness:.8});
+function axeHead(){const g=new THREE.Group(),sh=new THREE.Shape();sh.moveTo(0,.42);sh.quadraticCurveTo(.95,.62,1.05,0);sh.quadraticCurveTo(.95,-.62,0,-.42);sh.lineTo(0,.42);
+  const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.08,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1}),axeMetal);blade.position.z=-.04;g.add(blade);
+  const b2=blade.clone();b2.scale.x=-1;g.add(b2);return g}
+function setupAxes(L){L.axes=[];const R=L.map.length,cx=L.ox,zOf=r=>L.grid[r][1].p.z;const pat=['pend','pend','pair','spin','pend','chop','pair','spin','chop','pend','pair','spin','chop','pend'];let r=R-6,i=0;
+  while(r>=4){const type=pat[i%pat.length],z=zOf(r),sp=1.6+i*.09;
+    if(type==='pend'||type==='pair'){for(let k=0;k<(type==='pair'?2:1);k++){const zz=z+(type==='pair'?(k?-.9:.9):0),piv=new THREE.Group();piv.position.set(cx,WH-.05,zz);L.g.add(piv);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.1,8),axeWood);pole.position.y=-1.55;piv.add(pole);const hd=axeHead();hd.position.y=-3.45;hd.rotation.z=Math.PI/2;hd.scale.setScalar(1.25);piv.add(hd);
+        const mount=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.5),fanBody);mount.position.y=.05;piv.add(mount);L.axes.push({type:'pend',piv,z:zz,amp:1.05,sp:sp*(k?1.07:1),ph:Math.random()*6+(k?Math.PI:0),len:3.45})}}
+    else if(type==='spin'){const hub=new THREE.Group();hub.position.set(cx,.95,z);L.g.add(hub);const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.95,12),fanBody);post.position.set(cx,.47,z);L.g.add(post);
+      for(const s of[1,-1]){const arm=new THREE.Mesh(new THREE.BoxGeometry(2.4,.08,.08),axeWood);arm.position.x=s*1.2;hub.add(arm);const hd=axeHead();hd.position.x=s*2.45;hd.rotation.y=Math.PI/2;hd.rotation.x=Math.PI/2;hd.scale.setScalar(.85);hub.add(hd)}
+      L.axes.push({type:'spin',hub,z,sp:sp*1.15*(i%2?1:-1),ph:Math.random()*6})}
+    else if(type==='chop'){for(const side of[-1,1]){const g=new THREE.Group();const x=cx+side*1.5;g.position.set(x,WH-.3,z);L.g.add(g);const hd=axeHead();hd.rotation.z=-Math.PI/2;hd.scale.set(1.3,1.3,1.3);hd.position.y=-.9;g.add(hd);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,8),axeWood);pole.position.y=-.2;g.add(pole);
+        const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(x,.02,z);L.g.add(sh);
+        L.axes.push({type:'chop',g,sh,x,z,per:1.7-i*.02,off:(side>0?.5:0)+Math.random()*.2})}}
+    r-=3;i++}}
+function axesStep(L,dt){const now=performance.now()/1000;
+  for(const a of L.axes){
+    if(a.type==='pend'){const th=a.amp*Math.sin(now*a.sp+a.ph);a.piv.rotation.z=th;const hx=a.piv.position.x+Math.sin(th)*a.len,hy=a.piv.position.y-Math.cos(th)*a.len;
+      const near=Math.abs(P.pos.z-a.z)<.5;if(near&&Math.abs(hx-P.pos.x)<.95&&hy<P.pos.y+H&&hy>P.pos.y-.6){axeKill();return}
+      if(Math.abs(th)<.08&&Math.abs(P.pos.z-a.z)<5&&now-(a.ws||0)>.5){a.ws=now;sfxWhoosh()}}
+    else if(a.type==='spin'){const ang=now*a.sp+a.ph;a.hub.rotation.y=ang;if(Math.abs(P.pos.z-a.z)<2.9&&P.pos.y<.9){const pa=Math.atan2(-(P.pos.z-a.z),P.pos.x-a.hub.position.x),d=Math.hypot(P.pos.x-a.hub.position.x,P.pos.z-a.z);
+        for(const s of[0,Math.PI]){let df=pa-(ang+s);df=Math.atan2(Math.sin(df),Math.cos(df));if(d>.5&&d<3.1&&Math.abs(df)<.32){axeKill();return}}}}
+    else if(a.type==='chop'){const u=((now/a.per)+a.off)%1;let y;if(u<.55){y=WH-.3;a.sh.material.opacity=u>.3?(u-.3)/.25*.4:0}else if(u<.62){y=WH-.3-(u-.55)/.07*(WH-1.5);a.sh.material.opacity=.4}else if(u<.8){y=1.2;a.sh.material.opacity=.4}else{y=1.2+(u-.8)/.2*(WH-1.5);a.sh.material.opacity=0}
+      if(a.g.position.y>2&&y<2)sfxThud(.7);a.g.position.y=y;if(y<2.2&&Math.abs(P.pos.x-a.x)<1.35&&Math.abs(P.pos.z-a.z)<.65){axeKill();return}}}}
+function axeKill(){if(state!=='play')return;cur.lastLine=pick(['Sliced. Thinly.','The axe had a pattern. You did not.','You were in two places at once. Briefly.']);shatterDeath()}
 function envDefault(){world.fog=new THREE.Fog(0xb7bac0,14,60);world.background=new THREE.Color(0xb7bac0);sun.intensity=1.8;hemi.intensity=1.5}
 function envFor(L){if(L.chase)return;if(L.stairs){stairsEnv(true);return}if(L.fog){world.fog=new THREE.Fog(0xa4a7ac,L.fog[0],L.fog[1]);world.background=new THREE.Color(0xa4a7ac);sun.intensity=1.2;hemi.intensity=1.2;return}envDefault()}
 /* chapter flow */
@@ -1903,8 +1999,8 @@ function update(dt){
   if(state==='play'&&!cur.chase){let turn=(keys.has('KeyQ')?1:0)-(keys.has('KeyE')?1:0);if(document.pointerLockElement!==canvas&&!drag){if(mouseXY.x<.06)turn+=1;else if(mouseXY.x>.94)turn-=1}if(turn)yaw+=turn*2.2*dt}
   if(state==='play'&&cur.stairs)stepStairs();
   if(state==='play'&&PIPE)pipeStep(dt);
-  if(state==='play'&&(cur.sinks||cur.wind||cur.watcher||cur.logs||cur.fireL||cur.sp||cur.plats||cur.fb))stepCh2(dt);
-  if(state==='play'&&cur.fakePlates){for(const f of cur.fakePlates)if(!f.on&&Math.hypot(P.pos.x-f.p.x,P.pos.z-f.p.z)<.85&&P.grounded){f.on=true;f.pad.material.emissive.set(0x55e08a);f.pad.position.y=.01;sfxClick();playSnd('fart',1,.9+Math.random()*.25)}
+  if(state==='play'&&(cur.sinks||cur.wind||cur.watcher||cur.logs||cur.fireL||cur.sp||cur.plats||cur.fb||cur.axes||cur.chamber||cur.glass||debris.length))stepCh2(dt);
+  if(state==='play'&&cur.fakePlates){for(const f of cur.fakePlates)if(!f.on&&Math.hypot(P.pos.x-f.p.x,P.pos.z-f.p.z)<.85&&P.grounded){f.on=true;f.pad.material.emissive.set(0x55e08a);f.pad.position.y=.01;sfxClick()}
     if(!cur.allPressed&&cur.fakePlates.every(f=>f.on)){cur.allPressed=true;sfxBuzz();if(cur.lockLight)cur.lockLight.material.color.set(0x55e08a);setTimeout(()=>{setSub('THE SUPERVISOR:  Huh. Nothing happened. Strange. Have you tried pressing them harder?');speak('Huh. Nothing happened. Strange. Have you tried pressing them harder?');setTimeout(()=>setSub(''),5000)},700)}}
   if(state==='play'&&cur.corpse&&!cur.saw12&&cur.corpse.position.distanceTo(P.pos)<4.5){cur.saw12=1;setTimeout(()=>{setSub('THE SUPERVISOR:  Subject 12. He designed this maze. He was very proud of it.');speak('Subject 12. He designed this maze. He was very proud of it.');setTimeout(()=>setSub(''),4500)},400)}
   if(state==='play'&&cur.air&&airLeft>0){airLeft-=dt;$('airFill').style.width=(Math.max(0,airLeft)/cur.air*100).toFixed(1)+'%';$('airChip').classList.toggle('low',airLeft<cur.air/3);
@@ -2036,7 +2132,7 @@ let viewShift=0;function menuFrame(){const st=$('stage'),W=st.clientWidth||inner
   viewShift+=(want-viewShift)*.15;if(viewShift<.5&&want===0){if(camera.view){camera.clearViewOffset();camera.updateProjectionMatrix()}return}
   camera.setViewOffset(W,Hh,-viewShift,0,W,Hh);camera.updateProjectionMatrix()}
 requestAnimationFrame(frame);
-window.__tp={pipe:()=>{PIPE={armT:.01,st:'wait'}},get snd(){return Object.keys(SND).filter(k=>SND[k]&&SND[k]!=='loading')},get flashOK(){return !!FLASHBUF},CH,setB:c=>setBounds(c),spike:()=>shatterDeath(),freeze:v=>{window.__fz=v},push:()=>{pushT=99},die:()=>die(),get cut(){return cut?cut.i:-1},get cur(){return cur},P,get state(){return state},keys,setYaw:v=>yaw=v,go:()=>$('interGo').click(),load:i=>{loadLevel(i);setScene(world);$('start').hidden=true;$('inter').hidden=true;$('hud').hidden=false;state='play'},intro:beginIntro,get level(){return level},cutscene:n=>{if(n==='arrival'){loadLevel(0);setScene(world);$('start').hidden=true;cutscene(arrivalScene(),()=>{})}if(n==='switch'){loadLevel(LV.findIndex(l=>l.name==='The Off Switch'));setScene(world);$('start').hidden=true;cutscene(switchScene(),()=>{})}}};
+window.__tp={pipe:()=>pipeDrop(P.pos),get big(){return BIG},get snd(){return Object.keys(SND).filter(k=>SND[k]&&SND[k]!=='loading')},get flashOK(){return !!FLASHBUF},CH,setB:c=>setBounds(c),spike:()=>shatterDeath(),freeze:v=>{window.__fz=v},push:()=>{pushT=99},die:()=>die(),get cut(){return cut?cut.i:-1},get cur(){return cur},P,get state(){return state},keys,setYaw:v=>yaw=v,go:()=>$('interGo').click(),load:i=>{loadLevel(i);setScene(world);$('start').hidden=true;$('inter').hidden=true;$('hud').hidden=false;state='play'},intro:beginIntro,get level(){return level},cutscene:n=>{if(n==='arrival'){loadLevel(0);setScene(world);$('start').hidden=true;cutscene(arrivalScene(),()=>{})}if(n==='switch'){loadLevel(LV.findIndex(l=>l.name==='The Off Switch'));setScene(world);$('start').hidden=true;cutscene(switchScene(),()=>{})}}};
 }
 </script>
 </body>
