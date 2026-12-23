@@ -652,9 +652,9 @@ const HATS=[
  {id:'halo',name:'Halo',task:'Finish with 10 deaths or fewer'},
  {id:'cone',name:'Traffic cone',task:'Die 25 times (all time)'},
  {id:'party',name:'Party hat',task:'Find the secret gift'},
- {id:'cube',name:'Orange cube',task:'Secret code from Pixel Pantry',code:'CUBEHEAD'},
- {id:'chef',name:'Chef hat',task:'Secret code from Pixel Pantry',code:'PANTRYCHEF'},
- {id:'propeller',name:'Propeller cap',task:'Secret code from Pixel Pantry',code:'PROPELLER'},
+ {id:'cube',name:'Orange cube',task:'Secret code from Pixel Pantry',code:'FPP2S3Z7'},
+ {id:'chef',name:'Chef hat',task:'Secret code from Pixel Pantry',code:'JA696VFA'},
+ {id:'propeller',name:'Propeller cap',task:'Secret code from Pixel Pantry',code:'PXY595A8'},
  {id:'goldcrown',name:'Golden crown',task:'Escape the secret Vault'}];
 function faceTex(){const c=document.createElement('canvas');c.width=240;c.height=190;const x=c.getContext('2d');x.fillStyle='#e9ebee';x.fillRect(0,0,240,190);x.fillStyle='#2a2e36';x.fillRect(62,48,30,40);x.fillRect(148,48,30,40);x.fillStyle='#ff6a1a';x.fillRect(80,128,80,16);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 const goldM=()=>new THREE.MeshStandardMaterial({color:0xffc83d,metalness:.85,roughness:.25,emissive:0x6a4500,emissiveIntensity:.3});
@@ -2051,7 +2051,7 @@ function renderLocker(){
 }
 $('hatCodeF').addEventListener('submit',e=>{e.preventDefault();e.stopPropagation();const v=$('hatCode').value.trim().toUpperCase().replace(/\s+/g,''),m=$('hatCodeMsg'),h=HATS.find(x=>x.code&&x.code===v);
   if(!v){m.textContent='Type a code first.';m.style.color='';return}
-  if(v==='VAULTKEY'){if(save.vault){m.textContent='The Vault is already open. Chapters → Secret.';m.style.color='#a07a10';return}save.vault=true;persist();$('vaultBtn').hidden=false;m.textContent='Secret level unlocked! Open Chapters and pick The Vault.';m.style.color='#2f9e44';$('hatCode').value='';return}
+  if(v==='NA2PB59M'){if(save.vault){m.textContent='The Vault is already open. Chapters → Secret.';m.style.color='#a07a10';return}save.vault=true;persist();$('vaultBtn').hidden=false;m.textContent='Secret level unlocked! Open Chapters and pick The Vault.';m.style.color='#2f9e44';$('hatCode').value='';return}
   if(!h){m.textContent='Nothing happens. That code is wrong.';m.style.color='#d0402a';return}
   if(!unlock(h.id)){m.textContent='You already have the '+h.name.toLowerCase()+'.';m.style.color='#a07a10';return}
   m.textContent='Unlocked: '+h.name+'! You are wearing it now.';m.style.color='#2f9e44';$('hatCode').value='';wearHat(h.id);renderLocker()});
