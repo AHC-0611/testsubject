@@ -918,7 +918,7 @@ function cellAt(x,z){const L=cur,c=Math.round((x-L.ox)/TILE+(L.cols-1)/2),r=Math
 /* ---------- death ---------- */
 const shards=[];const shardMat=new THREE.MeshStandardMaterial({color:0xe4e6ea,roughness:.5}),shardMat2=new THREE.MeshStandardMaterial({color:0x7f8590,roughness:.5});
 const shardGeos=[new THREE.BoxGeometry(.1,.1,.1),new THREE.TetrahedronGeometry(.09),new THREE.BoxGeometry(.14,.06,.08),new THREE.OctahedronGeometry(.07)];
-let crumbleN=0,crumbleDone=true;function shatterDeath(kind){if(state!=='play')return;if(cur&&cur.fans)fanMute(cur);if(kind)playSnd(kind,1.2);else playSnd('bonecrack',.45);crumbleN=0;crumbleDone=false;state='dying';keys.clear();document.exitPointerLock?.();
+let crumbleN=0,crumbleDone=true;function shatterDeath(kind){if(state!=='play')return;if(cur&&cur.fans)fanMute(cur);if(kind)playSnd(kind,1.2);else playSnd('bonecrack',.45);crumbleN=0;crumbleDone=false;setTimeout(()=>{if(!crumbleDone){crumbleDone=true;playSnd('crumble',.6)}},120);state='dying';keys.clear();document.exitPointerLock?.();
   const pts=[];model.updateMatrixWorld(true);for(const n of Object.keys(B)){if(/Hand[A-Z]|Thumb|Index|Middle|Ring|Pinky|End$/.test(n))continue;B[n].getWorldPosition(tmpV);pts.push(tmpV.clone())}
   for(let i=0;i<70;i++){const base=pts[i%pts.length];const m=new THREE.Mesh(shardGeos[i%4],i%5?shardMat:shardMat2);m.position.copy(base).add(V((Math.random()-.5)*.2,(Math.random()-.5)*.2,(Math.random()-.5)*.2));m.castShadow=true;
     m.userData={v:V((Math.random()-.5)*5,2+Math.random()*5,(Math.random()-.5)*5),w:V(Math.random()*12,Math.random()*12,Math.random()*12),floor:P.pos.y<-1?P.pos.y-.35:.05};world.add(m);shards.push(m)}
