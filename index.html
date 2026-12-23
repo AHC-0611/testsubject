@@ -1687,6 +1687,13 @@ function platsStep(L,dt){const now=performance.now()/1000;
       else if(sk.state==='arm'){sk.t+=dt;sk.grp.position.y=-.5+Math.sin(sk.t*60)*.03+.08;if(sk.t>(pl.type==='spike'?.32:.55)){sk.state='up';sk.t=0}}
       else if(sk.state==='up'){sk.t+=dt;sk.grp.position.y=Math.min(0,sk.grp.position.y+dt*14);if(on&&sk.grp.position.y>-.25){cur.lastLine=pick(['The platform had opinions about your feet.','Landing is your problem. I did say.','Pointy. In low gravity, you even bounce onto them twice.']);shatterDeath();return}if(sk.t>1.2){sk.state='down';sk.t=0}}
       else if(sk.state==='down')sk.grp.position.y=Math.max(-.5,sk.grp.position.y-dt*3)}}}
+function sfxAxe(kind,pos){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d>60)return;
+  const t=A.currentTime,vol=Math.min(1,1.6/(1+d*.35)),cut=Math.max(380,9000/(1+d*.5)),lp=A.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.Q.value=.7;const g=A.createGain();g.gain.value=vol;lp.connect(g);let out=g;
+  if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,(Math.cos(yaw)*dx-Math.sin(yaw)*dz)/(4+d*.2)));g.connect(p);out=p}out.connect(A.destination);
+  if(kind==='thud'){const o=A.createOscillator(),og=A.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(40,t+.25);og.gain.setValueAtTime(.9,t);og.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(og).connect(lp);o.start(t);o.stop(t+.32)
+    const n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*.12,A.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.exp(-i/900);n.buffer=b;n.connect(lp);n.start(t);return}
+  const len=kind==='spin'?.22:.42,n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*len,A.sampleRate),dd=b.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/dd.length)**2;
+  const bp=A.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(kind==='spin'?900:350,t);bp.frequency.exponentialRampToValueAtTime(kind==='spin'?2200:1800,t+len*.5);bp.frequency.exponentialRampToValueAtTime(kind==='spin'?900:300,t+len);n.buffer=b;n.connect(bp).connect(lp);n.start(t)}
 function sfxWhoosh(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,n=A.createBufferSource(),b=A.createBuffer(1,A.sampleRate*.35,A.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
   const f=A.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(2400,t+.3);const g=A.createGain();g.gain.value=.5;n.buffer=b;n.connect(f).connect(g).connect(A.destination);n.start(t)}
 function setupFans(L){L.fans=[];const R=L.map.length,C=L.map[0].length,xl=L.grid[1][0].p.x+1,xr=L.grid[1][C-1].p.x-1,zt=L.grid[0][1].p.z+1;
@@ -1805,13 +1812,13 @@ function axeHead(){if(!AXEGEO)AXEGEO=axeBitGeo();axeMetal.envMap=axeEnv();const 
 function setupAxes(L){L.axes=[];const R=L.map.length,cx=L.ox,zOf=r=>L.grid[r][1].p.z;const pat=['pend','pend','pair','spin','pend','chop','pair','spin','chop','pend','pair','spin','chop','pend'];let r=R-6,i=0;
   while(r>=4){const type=pat[i%pat.length],z=zOf(r),sp=1.6+i*.09;
     if(type==='pend'||type==='pair'){for(let k=0;k<(type==='pair'?2:1);k++){const zz=z+(type==='pair'?(k?-.9:.9):0),piv=new THREE.Group();piv.position.set(cx,WH-.05,zz);L.g.add(piv);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,3.3,12),axeWood);pole.position.y=-1.7;pole.castShadow=true;piv.add(pole);for(let w=0;w<5;w++){const wr=new THREE.Mesh(new THREE.TorusGeometry(.088,.018,6,14),axeGrip);wr.rotation.x=Math.PI/2;wr.position.y=-.35-w*.09;piv.add(wr)}const hd=axeHead();hd.position.y=-3.45;hd.rotation.z=Math.PI/2;hd.scale.setScalar(1.25);piv.add(hd);
+        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.085,3.3,12),axeWood);pole.position.y=-1.7;pole.castShadow=true;piv.add(pole);for(let w=0;w<5;w++){const wr=new THREE.Mesh(new THREE.TorusGeometry(.088,.018,6,14),axeGrip);wr.rotation.x=Math.PI/2;wr.position.y=-.35-w*.09;piv.add(wr)}const hd=axeHead();hd.position.y=-3.45;hd.scale.setScalar(1.25);piv.add(hd);
         const mount=new THREE.Mesh(new THREE.BoxGeometry(.5,.2,.5),fanBody);mount.position.y=.05;piv.add(mount);L.axes.push({type:'pend',piv,z:zz,amp:1.05,sp:sp*(k?1.07:1),ph:Math.random()*6+(k?Math.PI:0),len:3.45})}}
     else if(type==='spin'){const hub=new THREE.Group();hub.position.set(cx,.95,z);L.g.add(hub);const post=new THREE.Mesh(new THREE.CylinderGeometry(.14,.18,.95,12),fanBody);post.position.set(cx,.47,z);L.g.add(post);
-      for(const s of[1,-1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.4,10),axeWood);arm.rotation.z=Math.PI/2;arm.position.x=s*1.2;hub.add(arm);const hd=axeHead();hd.position.x=s*2.45;hd.rotation.y=Math.PI/2;hd.rotation.x=Math.PI/2;hd.scale.setScalar(.85);hub.add(hd)}
+      for(const s of[1,-1]){const arm=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.4,10),axeWood);arm.rotation.z=Math.PI/2;arm.position.x=s*1.2;hub.add(arm);const hd=axeHead();hd.position.x=s*2.45;hd.rotation.set(Math.PI/2,0,Math.PI/2);hd.scale.setScalar(.85);hub.add(hd)}
       L.axes.push({type:'spin',hub,z,sp:sp*1.15*(i%2?1:-1),ph:Math.random()*6})}
     else if(type==='chop'){for(const side of[-1,1]){const g=new THREE.Group();const x=cx+side*1.5;g.position.set(x,WH-.3,z);L.g.add(g);const hd=axeHead();hd.rotation.z=-Math.PI/2;hd.scale.set(1.3,1.3,1.3);hd.position.y=-.9;g.add(hd);
-        const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.08,1.2,12),axeWood);pole.position.y=-.1;g.add(pole);
+        const hnd=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1.7,12),axeWood);hnd.rotation.z=Math.PI/2;hnd.position.y=-.9;g.add(hnd);for(const xc of[-.75,.75]){const ch=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1.7,6),axeIron);ch.position.set(xc,-.05,0);g.add(ch)}
         const sh=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.set(x,.02,z);L.g.add(sh);
         L.axes.push({type:'chop',g,sh,x,z,per:1.7-i*.02,off:(side>0?.5:0)+Math.random()*.2})}}
     r-=3;i++}}
@@ -1819,11 +1826,11 @@ function axesStep(L,dt){const now=performance.now()/1000;
   for(const a of L.axes){
     if(a.type==='pend'){const th=a.amp*Math.sin(now*a.sp+a.ph);a.piv.rotation.z=th;const hx=a.piv.position.x+Math.sin(th)*a.len,hy=a.piv.position.y-Math.cos(th)*a.len;
       const near=Math.abs(P.pos.z-a.z)<.5;if(near&&Math.abs(hx-P.pos.x)<.95&&hy<P.pos.y+H&&hy>P.pos.y-.6){axeKill();return}
-      if(Math.abs(th)<.08&&Math.abs(P.pos.z-a.z)<5&&now-(a.ws||0)>.5){a.ws=now;sfxWhoosh()}}
-    else if(a.type==='spin'){const ang=now*a.sp+a.ph;a.hub.rotation.y=ang;if(Math.abs(P.pos.z-a.z)<2.9&&P.pos.y<.9){const pa=Math.atan2(-(P.pos.z-a.z),P.pos.x-a.hub.position.x),d=Math.hypot(P.pos.x-a.hub.position.x,P.pos.z-a.z);
+      if(Math.abs(th)<.1&&now-(a.ws||0)>.5){a.ws=now;sfxAxe('swing',V(hx,0,a.z))}}
+    else if(a.type==='spin'){const ang=now*a.sp+a.ph;a.hub.rotation.y=ang;{const half=Math.floor(ang/Math.PI);if(half!==a.lh){a.lh=half;sfxAxe('spin',V(a.hub.position.x,0,a.z))}}if(Math.abs(P.pos.z-a.z)<2.9&&P.pos.y<.9){const pa=Math.atan2(-(P.pos.z-a.z),P.pos.x-a.hub.position.x),d=Math.hypot(P.pos.x-a.hub.position.x,P.pos.z-a.z);
         for(const s of[0,Math.PI]){let df=pa-(ang+s);df=Math.atan2(Math.sin(df),Math.cos(df));if(d>.5&&d<3.1&&Math.abs(df)<.32){axeKill();return}}}}
     else if(a.type==='chop'){const u=((now/a.per)+a.off)%1;let y;if(u<.55){y=WH-.3;a.sh.material.opacity=u>.3?(u-.3)/.25*.4:0}else if(u<.62){y=WH-.3-(u-.55)/.07*(WH-1.5);a.sh.material.opacity=.4}else if(u<.8){y=1.2;a.sh.material.opacity=.4}else{y=1.2+(u-.8)/.2*(WH-1.5);a.sh.material.opacity=0}
-      if(a.g.position.y>2&&y<2)sfxThud(.7);a.g.position.y=y;if(y<2.2&&Math.abs(P.pos.x-a.x)<1.35&&Math.abs(P.pos.z-a.z)<.65){axeKill();return}}}}
+      if(a.g.position.y>2&&y<2)sfxAxe('thud',V(a.x,0,a.z));a.g.position.y=y;if(y<2.2&&Math.abs(P.pos.x-a.x)<1.35&&Math.abs(P.pos.z-a.z)<.65){axeKill();return}}}}
 function axeKill(){if(state!=='play')return;cur.lastLine=pick(['Sliced. Thinly.','The axe had a pattern. You did not.','You were in two places at once. Briefly.']);shatterDeath()}
 function envDefault(){world.fog=new THREE.Fog(0xb7bac0,14,60);world.background=new THREE.Color(0xb7bac0);sun.intensity=1.8;hemi.intensity=1.5}
 function envFor(L){if(L.chase)return;if(L.stairs){stairsEnv(true);return}if(L.fog){world.fog=new THREE.Fog(0xa4a7ac,L.fog[0],L.fog[1]);world.background=new THREE.Color(0xa4a7ac);sun.intensity=1.2;hemi.intensity=1.2;return}envDefault()}
