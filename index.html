@@ -918,7 +918,7 @@ function cellAt(x,z){const L=cur,c=Math.round((x-L.ox)/TILE+(L.cols-1)/2),r=Math
 /* ---------- death ---------- */
 const shards=[];const shardMat=new THREE.MeshStandardMaterial({color:0xe4e6ea,roughness:.5}),shardMat2=new THREE.MeshStandardMaterial({color:0x7f8590,roughness:.5});
 const shardGeos=[new THREE.BoxGeometry(.1,.1,.1),new THREE.TetrahedronGeometry(.09),new THREE.BoxGeometry(.14,.06,.08),new THREE.OctahedronGeometry(.07)];
-function shatterDeath(kind){if(state!=='play')return;if(kind){playSnd(kind,1.3);setTimeout(()=>playSnd('crumble',.9),140)}else{playSnd('crumble',1.3);playSnd('bonecrack',.5)}state='dying';keys.clear();document.exitPointerLock?.();
+let crumbleN=0,crumbleDone=true;function shatterDeath(kind){if(state!=='play')return;if(kind)playSnd(kind,1.2);else playSnd('bonecrack',.45);crumbleN=0;crumbleDone=false;state='dying';keys.clear();document.exitPointerLock?.();
   const pts=[];model.updateMatrixWorld(true);for(const n of Object.keys(B)){if(/Hand[A-Z]|Thumb|Index|Middle|Ring|Pinky|End$/.test(n))continue;B[n].getWorldPosition(tmpV);pts.push(tmpV.clone())}
   for(let i=0;i<70;i++){const base=pts[i%pts.length];const m=new THREE.Mesh(shardGeos[i%4],i%5?shardMat:shardMat2);m.position.copy(base).add(V((Math.random()-.5)*.2,(Math.random()-.5)*.2,(Math.random()-.5)*.2));m.castShadow=true;
     m.userData={v:V((Math.random()-.5)*5,2+Math.random()*5,(Math.random()-.5)*5),w:V(Math.random()*12,Math.random()*12,Math.random()*12)};world.add(m);shards.push(m)}
@@ -966,7 +966,7 @@ function die(){if(state!=='play')return;if(cur&&cur.fb){cur.fb.white=0;cur.fb.ho
   if(cur.count){const n=levelDeaths,N=cur.count,f=n*5/N;text=n>=N?n+'. Fine. Go.':Number.isInteger(f)?n+'. '+['One fifth','Two fifths','Three fifths','Four fifths'][f-1]+' there.':n+'.'}
   if(cur.chase&&!CH.caught){text=pick(['Wrong way. The dark side has no floor.','Follow the red lights. He told you.','Nullity did not even have to chase you.']);chaseMusic(false)}
   $('deadTitle').textContent=cur.chase&&!CH.caught?'WRONG WAY':pick(DEATH_TITLES);$('deadText').textContent=text;$('hud').hidden=true;$('dead').hidden=false;$('retry').focus();
-  {const f=$('fade');if(fallFade){fallFade=false;f.style.transition=''}if(!cur.chase||!CH.caught){f.style.opacity=0;setTimeout(()=>f.style.background='#c9ccd1',500)}const gd=document.getElementById('gore');if(gd)gd.style.opacity=0;$('stage').style.filter=''}
+  {const f=$('fade');if(fallFade&&!window.__fallPit){f.style.transition='none';f.style.background='#000000';f.style.opacity=1}else{if(fallFade){fallFade=false;f.style.transition=''}if(!cur.chase||!CH.caught){f.style.opacity=0;setTimeout(()=>{if(!fallFade)f.style.background='#c9ccd1'},500)}}const gd=document.getElementById('gore');if(gd)gd.style.opacity=0;$('stage').style.filter=''}
   if(!cur.chase&&!cur.count&&deaths>3&&!lastVoid&&Math.random()<.17){voidDeath=true;lastVoid=true;$('dead').classList.add('void');setTimeout(()=>{$('dead').classList.remove('void');voidDeath=false;$('retry').focus()},2600+Math.random()*1200)}else lastVoid=false;
   if(!cur.chase&&(cur.count||deaths%5===1||(hint&&levelDeaths%4===2)))speak(text);
   if(save.totalDeaths>=25&&unlock('cone'))setTimeout(()=>toast('Unlocked: Traffic cone'),400);
@@ -1129,7 +1129,7 @@ function step(dt){
       if(opts.length){const nc=opts[0];X.anim={from:X.pos.clone(),to:L.grid[X.r][nc].p.clone(),t:0};X.c=nc;X.dodged=(X.dodged||0)+1}else X.dodged=9}
     else if(L.axeRoom&&!L.portalTrolled&&!X.anim&&d<1.7&&P.pos.y>-.3){trollPortal(L);return}
     else if(!X.anim&&d<.95&&P.pos.y>-.3&&(!L.runPts||X.idx===L.runPts.length-1)){levelDone();return}}
-  if(!fallFade){const fc=cellAt(P.pos.x,P.pos.z),pitFall=fc&&fc.water;if(P.pos.y<(pitFall?-.6:-.12)){fallFade=true;if(!pitFall)playSnd('pluh',1.1);const f=$('fade');f.style.transition=pitFall?'opacity .55s ease-in':'opacity .06s linear';fade(true,'#000000')}}
+  if(!fallFade){const fc=cellAt(P.pos.x,P.pos.z),pitFall=fc&&fc.water;if(P.pos.y<(pitFall?-.6:-.12)){fallFade=true;window.__fallPit=!!pitFall;const f=$('fade');f.style.transition=pitFall?'opacity .55s ease-in':'opacity .06s linear';fade(true,'#000000')}}
   if(P.pos.y<-3.2){die();return}
   if(started)runTime+=dt;
 }
@@ -1741,7 +1741,7 @@ function flashStep(L,dt){const F=L.fb;
   if(CH.shake>0){camera.position.x+=(Math.random()-.5)*CH.shake;camera.position.y+=(Math.random()-.5)*CH.shake;CH.shake*=.85}}
 function sfxBeep(){if(!save.voice)return;const A=SFX.ctx;if(!A)return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=1900;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(A.destination);o.start(t);o.stop(t+.1)}
 /* ---------- meme sound effects ---------- */
-const SND={},SNDF={bonecrack:'bonecrack',slap:'slap',pipe:'pipe',pluh:'pluh',slam:'slam',crumble:'crumble',stab:'stab',pierce:'pierce'};
+const SND={},SNDF={bonecrack:'bonecrack',slap:'slap',pipe:'pipe',slam:'slam',crumble:'crumble',stab:'stab',pierce:'pierce'};
 function loadSnds(){const A=SFX.ctx;if(!A)return;for(const k in SNDF){if(SND[k])continue;SND[k]='loading';fetch(SNDF[k]+'.b64.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s){SND[k]=null;return}const b=Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));return A.decodeAudioData(b.buffer).then(buf=>SND[k]=buf)}).catch(()=>SND[k]=null)}}
 let lastRock=0;function playSndAt(k,pos,vol=1,maxD=26){if(!save.voice)return;const A=SFX.ctx,b=SND[k];if(!A||!b||b==='loading')return;const dx=pos.x-P.pos.x,dz=pos.z-P.pos.z,d=Math.hypot(dx,dz);if(d>maxD)return;
   if(k==='slam'){const n=performance.now();if(n-lastRock<380&&d>3)return;lastRock=n}
@@ -2125,7 +2125,7 @@ function update(dt){
   if(cur.trophy&&state!=='ending'){cur.trophy.material.emissiveIntensity=.45+Math.abs(Math.sin(clockT*2.5))*.6}
   for(const c of cur.grid.flat())if(c.gift)c.gift.rotation.y+=dt;
   if(state==='dying'&&dyingT>=0){const was=dyingT;dyingT+=dt;if(was<1&&dyingT>=1){$('stage').classList.add('crt');$('crtbg').hidden=false}if(was<1.55&&dyingT>=1.55){dyingT=-1;state='play';die();$('stage').style.opacity=0;$('stage').classList.remove('crt')}}
-  for(const m of shards){const u=m.userData;u.v.y-=G*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.05){m.position.y=.05;u.v.y*=-.35;u.v.x*=.7;u.v.z*=.7;u.w.multiplyScalar(.7)}m.rotation.x+=u.w.x*dt;m.rotation.y+=u.w.y*dt;m.rotation.z+=u.w.z*dt}
+  for(const m of shards){const u=m.userData;u.v.y-=G*dt;m.position.addScaledVector(u.v,dt);if(m.position.y<.05){if(!u.landed){u.landed=1;if(!crumbleDone&&++crumbleN>=3){crumbleDone=true;playSnd('crumble',.6)}}m.position.y=.05;u.v.y*=-.35;u.v.x*=.7;u.v.z*=.7;u.w.multiplyScalar(.7)}m.rotation.x+=u.w.x*dt;m.rotation.y+=u.w.y*dt;m.rotation.z+=u.w.z*dt}
   if(hideBody){player.visible=false;if(hatObj)hatObj.visible=false}
   for(let i=puffs.length-1;i>=0;i--){const m=puffs[i],u=m.userData;u.t+=dt;m.position.x+=u.vx*dt;m.position.z+=u.vz*dt;m.position.y+=dt*.4;u.vx*=.9;u.vz*=.9;m.scale.setScalar(1+u.t*3);m.material.opacity=Math.max(0,.7-u.t*1.8);if(u.t>.4){world.remove(m);puffs.splice(i,1)}}
   flickT-=dt;if(flickT<0&&activeScene===world&&state==='play'){const on=Math.random()<.5;lampMat.color.setScalar(on?1:.25);if(sun.intensity>1)sun.intensity=on?1.8:1.1;if(flickT<-.12-Math.random()*.25){lampMat.color.setScalar(1);if(sun.intensity>1)sun.intensity=1.8;flickT=4+Math.random()*9}}
@@ -2165,7 +2165,7 @@ let viewShift=0;function menuFrame(){const st=$('stage'),W=st.clientWidth||inner
   viewShift+=(want-viewShift)*.15;if(viewShift<.5&&want===0){if(camera.view){camera.clearViewOffset();camera.updateProjectionMatrix()}return}
   camera.setViewOffset(W,Hh,-viewShift,0,W,Hh);camera.updateProjectionMatrix()}
 requestAnimationFrame(frame);
-window.__tp={pipe:()=>pipeDrop(P.pos),get big(){return BIG},get snd(){return Object.keys(SND).filter(k=>SND[k]&&SND[k]!=='loading')},get flashOK(){return !!FLASHBUF},CH,setB:c=>setBounds(c),spike:()=>shatterDeath(),freeze:v=>{window.__fz=v},push:()=>{pushT=99},die:()=>die(),get cut(){return cut?cut.i:-1},get cur(){return cur},P,get state(){return state},keys,setYaw:v=>yaw=v,go:()=>$('interGo').click(),load:i=>{loadLevel(i);setScene(world);$('start').hidden=true;$('inter').hidden=true;$('hud').hidden=false;state='play'},intro:beginIntro,get level(){return level},cutscene:n=>{if(n==='arrival'){loadLevel(0);setScene(world);$('start').hidden=true;cutscene(arrivalScene(),()=>{})}if(n==='switch'){loadLevel(LV.findIndex(l=>l.name==='The Off Switch'));setScene(world);$('start').hidden=true;cutscene(switchScene(),()=>{})}}};
+window.__tp={pipe:()=>pipeDrop(P.pos),get big(){return BIG},get snd(){return Object.keys(SND).filter(k=>SND[k]&&SND[k]!=='loading')},get flashOK(){return !!FLASHBUF},get crumble(){return [crumbleN,crumbleDone]},shatter:()=>shatterDeath(),CH,setB:c=>setBounds(c),spike:()=>shatterDeath(),freeze:v=>{window.__fz=v},push:()=>{pushT=99},die:()=>die(),get cut(){return cut?cut.i:-1},get cur(){return cur},P,get state(){return state},keys,setYaw:v=>yaw=v,go:()=>$('interGo').click(),load:i=>{loadLevel(i);setScene(world);$('start').hidden=true;$('inter').hidden=true;$('hud').hidden=false;state='play'},intro:beginIntro,get level(){return level},cutscene:n=>{if(n==='arrival'){loadLevel(0);setScene(world);$('start').hidden=true;cutscene(arrivalScene(),()=>{})}if(n==='switch'){loadLevel(LV.findIndex(l=>l.name==='The Off Switch'));setScene(world);$('start').hidden=true;cutscene(switchScene(),()=>{})}}};
 }
 </script>
 </body>
