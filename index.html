@@ -1942,8 +1942,10 @@ let DARKL=null;function darkStep(L,dt){if(!DARKL){DARKL=new THREE.PointLight(0xf
 /* the smiling thing in the blackout maze: wanders the corridors, hunts you when it hears you running */
 function smilySetup(L){const S=L.smily={ready:false,path:[],cell:null,speed:2.2};loadGLB('smily.b64.txt').then(gl=>{if(!gl)return;const root=new THREE.Group(),sc=skClone(gl.scene);root.add(sc);fitModel(sc,2.4);{const b=new THREE.Box3().setFromObject(sc);sc.position.y-=b.min.y}
     sc.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(o.material){o.material=o.material.clone();o.material.emissive=new THREE.Color(0x222222)}}});const mix=new THREE.AnimationMixer(sc);if(gl.animations[0])mix.clipAction(gl.animations[0]).play();
-    const eyeL=new THREE.PointLight(0xffe0c0,1.6,4,1.8);eyeL.position.y=2.2;root.add(eyeL);L.g.add(root);S.root=root;S.mix=mix;S.ready=true;smilyReset(L)})}
-function smilyReset(L){const S=L.smily;if(!S||!S.ready)return;let far=null,fd=0;for(let r=1;r<L.map.length-1;r++)for(let c=1;c<L.map[r].length-1;c++){if(L.map[r][c]!=='.')continue;const p=L.grid[r][c].p,d=Math.hypot(p.x-L.start.x,p.z-L.start.z);if(d>fd&&Math.random()<.5){fd=d;far=[c,r]}}
+    const eyeL=new THREE.PointLight(0xffe0c0,1.6,4,1.8);eyeL.position.y=2.2;root.add(eyeL);L.g.add(root);S.root=root;S.mix=mix;S.ready=true;
+    {const gr=new THREE.Group(),gs=skClone(gl.scene);gr.add(gs);fitModel(gs,2.4);{const b=new THREE.Box3().setFromObject(gs);gs.position.y-=b.min.y}gs.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=o.material.clone();o.material.emissive=new THREE.Color(0x333333)}});const gm=new THREE.AnimationMixer(gs);if(gl.animations[0])gm.clipAction(gl.animations[0]).play();gr.visible=false;L.g.add(gr);S.ghost={root:gr,mix:gm,t:8+Math.random()*8,on:false}}
+    smilyReset(L)})}
+function smilyReset(L){const S=L.smily;if(!S||!S.ready)return;if(S.ghost){S.ghost.on=false;S.ghost.root.visible=false;S.ghost.t=6+Math.random()*8}let far=null,fd=0;for(let r=1;r<L.map.length-1;r++)for(let c=1;c<L.map[r].length-1;c++){if(L.map[r][c]!=='.')continue;const p=L.grid[r][c].p,d=Math.hypot(p.x-L.start.x,p.z-L.start.z);if(d>fd&&Math.random()<.5){fd=d;far=[c,r]}}
   S.cell=far;S.root.position.copy(L.grid[far[1]][far[0]].p);S.path=[];S.repath=0;S.hunt=0}
 function smilyBFS(L,from,to){const H=L.map.length,W=L.map[0].length,prev={},q=[from],k=(c,r)=>c+','+r;prev[k(...from)]=null;
   while(q.length){const [c,r]=q.shift();if(c===to[0]&&r===to[1])break;for(const [dc,dr] of[[1,0],[-1,0],[0,1],[0,-1]]){const n=[c+dc,r+dr];if(n[1]<0||n[1]>=H||n[0]<0||n[0]>=W)continue;const ch=L.map[n[1]][n[0]];if(!'.SEp'.includes(ch)||k(...n) in prev)continue;prev[k(...n)]=[c,r];q.push(n)}}
@@ -1955,7 +1957,12 @@ function smilyStep(L,dt){const S=L.smily;if(!S||!S.ready||state!=='play')return;
     const here=[Math.round((S.root.position.x-L.ox)/TILE+(L.cols-1)/2),Math.round(S.root.position.z/TILE+(L.rows-1))];S.path=smilyBFS(L,here,target);S.path.shift()}
   const sp=S.hunt>0?4.1:1.6;if(S.path.length){const [c,r]=S.path[0],p=L.grid[r][c].p,dx=p.x-S.root.position.x,dz=p.z-S.root.position.z,dd=Math.hypot(dx,dz);if(dd<.1)S.path.shift();else{const m=Math.min(dd,sp*dt);S.root.position.x+=dx/dd*m;S.root.position.z+=dz/dd*m;S.root.rotation.y=Math.atan2(dx,dz)}}
   if(S.hunt>0&&!S.growlT||(S.growlT&&performance.now()-S.growlT>3500&&S.hunt>0)){S.growlT=performance.now();playSndAt('sprun',S.root.position,.8,30)}
+  ghostStep(L,dt);
   if(d<1.1){smilyCatch(L)}}
+function ghostStep(L,dt){const G=L.smily.ghost;if(!G)return;
+  if(!G.on){G.t-=dt;if(G.t>0)return;const fw=V(-Math.sin(yaw),0,-Math.cos(yaw)),rt=V(Math.cos(yaw),0,-Math.sin(yaw)),ahead=2.6+Math.random()*3,side=Math.random()<.5?-1:1;
+    G.from=P.pos.clone().addScaledVector(fw,ahead).addScaledVector(rt,side*7);G.dir=rt.clone().multiplyScalar(-side);G.dist=0;G.on=true;G.root.visible=true;G.root.position.copy(G.from).setY(0);G.root.rotation.y=Math.atan2(G.dir.x,G.dir.z);playSndAt('sprun',G.from,1.4,40);CH.shake=.3;return}
+  G.mix.update(dt*3.2);const sp=13*dt;G.root.position.addScaledVector(G.dir,sp);G.dist+=sp;if(G.dist>14){G.on=false;G.root.visible=false;G.t=12+Math.random()*14}}
 function smilyCatch(L){const S=L.smily;state='sjump';keys.clear();cur.sp=cur.sp||{runners:[],queue:[]};cur.sp.root=S.root;cur.sp.mix=S.mix;SCARE={t0:performance.now(),t:0,smily:true};
   if(!cur.sp.lamp){cur.sp.lamp=new THREE.PointLight(0xffe6d0,0,6,1.5);world.add(cur.sp.lamp)}cur.sp.lamp.intensity=9;sfxScream2(1.6,.8);sfxThud(1.4);
   let f=document.getElementById('spFlash');if(!f){f=document.createElement('div');f.id='spFlash';f.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(circle,transparent 30%,rgba(120,0,0,.85));mix-blend-mode:multiply';document.body.appendChild(f)}f.style.display='block'}
